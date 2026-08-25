@@ -1,4 +1,7 @@
-<Border x:Class="Maui.Pages.Controls.TagView"
+<Border xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+        xmlns:local="clr-namespace:Maui"
+        x:Class="Maui.Pages.Controls.TagView"
         xmlns:models="clr-namespace:Maui.Models"
         StrokeShape="RoundRectangle 16" 
         HeightRequest="32" 
