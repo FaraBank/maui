@@ -73,5 +73,7 @@
 		<PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.3" />
 		<PackageReference Include="Syncfusion.Maui.Toolkit" Version="1.0.10" />
 	</ItemGroup>
-	
+	<PropertyGroup>
+		<_XcodeDeveloperDir>/Applications/Xcode-26.6.app/Contents/Developer</_XcodeDeveloperDir>
+	</PropertyGroup>
 </Project>
