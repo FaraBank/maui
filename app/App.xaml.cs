@@ -1,6 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-
-namespace Maui;
+﻿namespace FaraBank.NETClient;
 
 public partial class App : Application
 {

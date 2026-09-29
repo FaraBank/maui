@@ -1,4 +1,4 @@
-namespace Maui.Services;
+namespace FaraBank.NETClient.Services;
 
 /// <summary>
 /// Error Handler Service.

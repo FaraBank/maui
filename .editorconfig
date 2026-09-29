@@ -20,6 +20,9 @@ max_line_length = 200
 # C# files
 [*.cs]
 csharp_place_constructor_initializer_on_same_line = true
+dotnet_diagnostic.SA1303.severity = none
+dotnet_diagnostic.SA1310.severity = none
+dotnet_diagnostic.S2068.severity = none
 dotnet_diagnostic.CA2007.severity = none
 dotnet_diagnostic.SA1101.severity = none
 dotnet_diagnostic.SA1009.severity = none
@@ -287,3 +290,8 @@ dotnet_naming_style.begins_with_i.capitalization = pascal_case
 
 
 resharper_place_constructor_initializer_on_same_line = true
+
+
+dotnet_diagnostic.CA1416.severity = none
+
+dotnet_diagnostic.SA1300.severity = none

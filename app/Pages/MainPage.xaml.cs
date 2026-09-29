@@ -1,7 +1,6 @@
-﻿using Maui.Models;
-using Maui.PageModels;
+﻿using MainPageModel = FaraBank.NETClient.PageModels.MainPageModel;
 
-namespace Maui.Pages;
+namespace FaraBank.NETClient.Pages;
 
 public partial class MainPage : ContentPage
 {
