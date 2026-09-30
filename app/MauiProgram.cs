@@ -1,5 +1,7 @@
 ﻿using CommunityToolkit.Maui;
 using FaraBank.NETClient.Modules.Auth;
+using FaraBank.NETClient.Pages;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Syncfusion.Maui.Toolkit.Hosting;
 
@@ -45,6 +47,17 @@ public static class MauiProgram
 #endif
 
 		builder.Services.AddSingleton<AuthViewModel>();
+		builder.Services.AddSingleton<IAuthContract, AuthService>();
+		builder.Services.AddTransient<AuthPage>();
+
+		using var stream = FileSystem.OpenAppPackageFileAsync("appsettings.json")
+			.GetAwaiter()
+			.GetResult();
+
+		builder.Configuration.AddJsonStream(stream);
+		builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection("Auth"));
+		var authOptions = builder.Configuration.GetSection("Auth").Get<AuthOptions>();
+		builder.Services.AddSingleton(authOptions!);
 
 		return builder.Build();
 #pragma warning restore CA1416
