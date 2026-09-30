@@ -1,7 +1,7 @@
 ﻿using CommunityToolkit.Maui;
+using FaraBank.NETClient.Modules.Auth;
 using Microsoft.Extensions.Logging;
 using Syncfusion.Maui.Toolkit.Hosting;
-using MainPageModel = FaraBank.NETClient.PageModels.MainPageModel;
 
 namespace FaraBank.NETClient;
 
@@ -44,7 +44,7 @@ public static class MauiProgram
 		builder.Services.AddLogging(configure => configure.AddDebug());
 #endif
 
-		builder.Services.AddSingleton<MainPageModel>();
+		builder.Services.AddSingleton<AuthViewModel>();
 
 		return builder.Build();
 #pragma warning restore CA1416

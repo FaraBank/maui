@@ -3,32 +3,34 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="FaraBank.NETClient.AppShell"
     xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.SegmentedControl;assembly=Syncfusion.Maui.Toolkit"
-    xmlns:pages="clr-namespace:Maui.Pages"
-    xmlns:pages1="clr-namespace:FaraBank.NETClient.Pages"
+    xmlns:pages="clr-namespace:FaraBank.NETClient.Pages"
     FlyoutBehavior="Flyout"
     Title="Maui">
 
     <ShellContent
         Title="Dashboard"
         Icon="{StaticResource IconDashboard}"
-        ContentTemplate="{DataTemplate pages1:MainPage}"
+        ContentTemplate="{DataTemplate pages:AuthPage}"
         Route="main"
         SemanticProperties.Description="Dashboard"
         SemanticProperties.Hint="Navigate to dashboard"/>
 
-    <Shell.FlyoutFooter>
-        <Grid Padding="15">
-            <sf:SfSegmentedControl x:Name="ThemeSegmentedControl" 
-                VerticalOptions="Center" HorizontalOptions="Center" SelectionChanged="SfSegmentedControl_SelectionChanged"
-                SegmentWidth="40" SegmentHeight="40">
-                <sf:SfSegmentedControl.ItemsSource>
-                    <x:Array Type="{x:Type sf:SfSegmentItem}">
-                        <sf:SfSegmentItem ImageSource="{StaticResource IconLight}" SemanticProperties.Description="Light mode"/>
-                        <sf:SfSegmentItem ImageSource="{StaticResource IconDark}" SemanticProperties.Description="Dark mode"/>
-                    </x:Array>
-                </sf:SfSegmentedControl.ItemsSource>
-            </sf:SfSegmentedControl>
-        </Grid>
-    </Shell.FlyoutFooter>
+    <Shell.FlyoutFooterTemplate>
+        <DataTemplate>
+            <Grid Padding="15">
+                <sf:SfSegmentedControl x:Name="ThemeSegmentedControl" 
+                    VerticalOptions="Center" HorizontalOptions="Center" SelectionChanged="SfSegmentedControl_SelectionChanged"
+                    Loaded="ThemeSegmentedControl_Loaded"
+                    SegmentWidth="40" SegmentHeight="40">
+                    <sf:SfSegmentedControl.ItemsSource>
+                        <x:Array Type="{x:Type sf:SfSegmentItem}">
+                            <sf:SfSegmentItem ImageSource="{StaticResource IconLight}" SemanticProperties.Description="Light mode"/>
+                            <sf:SfSegmentItem ImageSource="{StaticResource IconDark}" SemanticProperties.Description="Dark mode"/>
+                        </x:Array>
+                    </sf:SfSegmentedControl.ItemsSource>
+                </sf:SfSegmentedControl>
+            </Grid>
+        </DataTemplate>
+    </Shell.FlyoutFooterTemplate>
 
 </Shell>

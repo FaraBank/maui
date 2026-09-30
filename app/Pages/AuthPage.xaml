@@ -1,0 +1,38 @@
+﻿<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:FaraBank.NETClient.Modules.BankAccount"
+             xmlns:pullToRefresh="clr-namespace:Syncfusion.Maui.Toolkit.PullToRefresh;assembly=Syncfusion.Maui.Toolkit"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:viewModels="clr-namespace:FaraBank.NETClient.Modules.Auth"
+             x:Class="FaraBank.NETClient.Pages.AuthPage"
+             x:DataType="viewModels:AuthViewModel"
+             x:Name="OverviewPage"
+             Title="{Binding Title}">
+
+	<ContentPage.Behaviors>
+		<toolkit:EventToCommandBehavior
+			BindingContext="{Binding Path=BindingContext, Source={x:Reference OverviewPage}, x:DataType=ContentPage}"
+			EventName="NavigatedTo"
+			Command="{Binding NavigatedToCommand}" />
+		<toolkit:EventToCommandBehavior
+			BindingContext="{Binding Path=BindingContext, Source={x:Reference OverviewPage}, x:DataType=ContentPage}"
+			EventName="NavigatedFrom"
+			Command="{Binding NavigatedFromCommand}" />
+		<toolkit:EventToCommandBehavior
+			BindingContext="{Binding Path=BindingContext, Source={x:Reference OverviewPage}, x:DataType=ContentPage}"
+			EventName="Appearing"
+			Command="{Binding AppearingCommand}" />
+	</ContentPage.Behaviors>
+
+	<StackLayout>
+		<Grid IsVisible="{Binding Loading}">
+			<Button Text="Please wait..."></Button>
+		</Grid>
+		<Grid IsVisible="{Binding Unauthenticated}">
+			<Button Text="Login"></Button>
+		</Grid>
+		<Grid IsVisible="{Binding Authenticated}">
+			<Button Text="Opening..."></Button>
+		</Grid>
+	</StackLayout>
+</ContentPage>

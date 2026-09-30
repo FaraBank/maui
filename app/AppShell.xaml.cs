@@ -8,8 +8,6 @@ public partial class AppShell : Shell
 {
 	public AppShell() {
 		InitializeComponent();
-		var currentTheme = Application.Current!.RequestedTheme;
-		ThemeSegmentedControl.SelectedIndex = currentTheme == AppTheme.Light ? 0 : 1;
 	}
 
 	public static async Task DisplaySnackbarAsync(string message) {
@@ -39,6 +37,15 @@ public partial class AppShell : Shell
 
 		using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
 		await toast.Show(cts.Token);
+	}
+
+#pragma warning disable S2325
+	public void ThemeSegmentedControl_Loaded(object? sender, EventArgs e) {
+#pragma warning restore S2325
+		if (sender is Syncfusion.Maui.Toolkit.SegmentedControl.SfSegmentedControl control) {
+			var currentTheme = Application.Current!.RequestedTheme;
+			control.SelectedIndex = currentTheme == AppTheme.Light ? 0 : 1;
+		}
 	}
 
 #pragma warning disable S2325
