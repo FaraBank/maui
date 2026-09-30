@@ -29,7 +29,7 @@
 			<Button Text="Please wait..."></Button>
 		</Grid>
 		<Grid IsVisible="{Binding Unauthenticated}">
-			<Button Text="Login" Clicked="{Binding LoginCommand}"></Button>
+			<Button Text="Login" Command="{Binding LoginCommand}"></Button>
 		</Grid>
 		<Grid IsVisible="{Binding Authenticated}">
 			<Button Text="Opening..."></Button>

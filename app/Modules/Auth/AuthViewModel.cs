@@ -18,7 +18,7 @@ public partial class AuthViewModel : ViewModelBase
 	public AuthViewModel(IAuthContract authProvider, AuthOptions options) {
 		this.authProvider = authProvider;
 		this.options = options;
-		state = this.authProvider.StateAsync().Result;
+		_ = InitializeAsync();
 	}
 
 	public string Title => State switch {
@@ -34,8 +34,7 @@ public partial class AuthViewModel : ViewModelBase
 
 	public bool Authenticated => State is AuthStates.Authenticated;
 
-	private static (string Verifier, string Challenge) GeneratePkceCodeChallenge()
-	{
+	private static (string Verifier, string Challenge) GeneratePkceCodeChallenge() {
 		var bytes = RandomNumberGenerator.GetBytes(32);
 		var verifier = Base64UrlEncode(bytes);
 		var hash = SHA256.HashData(Encoding.ASCII.GetBytes(verifier));
@@ -43,12 +42,15 @@ public partial class AuthViewModel : ViewModelBase
 		return (verifier, challenge);
 	}
 
-	private static string Base64UrlEncode(byte[] bytes)
-	{
+	private static string Base64UrlEncode(byte[] bytes) {
 		return Convert.ToBase64String(bytes)
 			.TrimEnd('=')
 			.Replace('+', '-')
 			.Replace('/', '_');
+	}
+
+	private async Task InitializeAsync() {
+		State = await this.authProvider.StateAsync();
 	}
 
 	[RelayCommand]
@@ -56,7 +58,7 @@ public partial class AuthViewModel : ViewModelBase
 		(_, string codeChallenge) = GeneratePkceCodeChallenge();
 
 		var authorizationUrl =
-			$"https://{options.Authority}/protocol/openid-connect/auth" +
+			$"{options.BaseUrl}/protocol/openid-connect/auth" +
 			$"?client_id={Uri.EscapeDataString(options.ClientId)}" +
 			"&response_type=code" +
 			$"&redirect_uri={Uri.EscapeDataString(options.RedirectUri)}" +
