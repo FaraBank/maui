@@ -51,13 +51,18 @@ public static class MauiProgram
 		builder.Services.AddSingleton<IAuthContract, AuthService>();
 		builder.Services.AddTransient<AuthPage>();
 
-		using var stream = FileSystem.OpenAppPackageFileAsync("appsettings.json")
-			.GetAwaiter()
-			.GetResult();
-
+		var platformConfig =
+#if ANDROID
+			"appsettings.android.json";
+#elif IOS
+			"appsettings.ios.json";
+#else
+			"appsettings.json";
+#endif
+		using var stream = FileSystem.OpenAppPackageFileAsync(platformConfig).GetAwaiter().GetResult();
 		builder.Configuration.AddJsonStream(stream);
-		builder.Services.AddSingleton(builder.Configuration.GetSection("Auth").Get<AuthConfig>()!);
-		builder.Services.AddSingleton(builder.Configuration.GetSection("Api").Get<ApiConfig>()!);
+		builder.Services.AddSingleton(builder.Configuration.GetSection("Auth").Get<AuthConfig>() ?? throw new InvalidOperationException("Auth section returns empty configuration"));
+		builder.Services.AddSingleton(builder.Configuration.GetSection("Api").Get<ApiConfig>() ?? throw new InvalidOperationException("Api section returns empty configuration"));
 
 		return builder.Build();
 #pragma warning restore CA1416
