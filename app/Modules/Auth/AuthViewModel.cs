@@ -55,8 +55,10 @@ public partial class AuthViewModel : ViewModelBase
 
 	[RelayCommand]
 	private async Task Login() {
-		(_, string codeChallenge) = GeneratePkceCodeChallenge();
+		// 1. Generate PKCE values
+		var (codeVerifier, codeChallenge) = GeneratePkceCodeChallenge();
 
+		// 2. Build authorization URL
 		var authorizationUrl =
 			$"{options.BaseUrl}/protocol/openid-connect/auth" +
 			$"?client_id={Uri.EscapeDataString(options.ClientId)}" +
@@ -66,9 +68,41 @@ public partial class AuthViewModel : ViewModelBase
 			$"&code_challenge={Uri.EscapeDataString(codeChallenge)}" +
 			"&code_challenge_method=S256";
 
-		await WebAuthenticator.Default.AuthenticateAsync(
+		// 3. Open browser and wait for redirect
+		var result = await WebAuthenticator.Default.AuthenticateAsync(
 			new Uri(authorizationUrl),
 			new Uri(options.RedirectUri)
 		);
+
+		// 4. Get authorization code from redirect
+		if (!result.Properties.TryGetValue("code", out var code)) {
+			throw new InvalidOperationException("Authorization code was not returned.");
+		}
+
+		// 5. Exchange code + PKCE verifier for tokens
+		using var http = new HttpClient();
+
+		var tokenUrl =
+			$"{options.BaseUrl}/protocol/openid-connect/token";
+
+		var tokenResponse = await http.PostAsync(
+			tokenUrl,
+			new FormUrlEncodedContent(new Dictionary<string, string>
+			{
+				["grant_type"] = "authorization_code",
+				["client_id"] = options.ClientId,
+				["code"] = code,
+				["redirect_uri"] = options.RedirectUri,
+				["code_verifier"] = codeVerifier,
+			}));
+
+		tokenResponse.EnsureSuccessStatusCode();
+
+		var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
+
+		var authTokens = System.Text.Json.JsonSerializer.Deserialize<AuthTokens>(tokenJson);
+		await SecureStorage.Default.SetAsync(nameof(SecureStorageKeys.Tokens), tokenJson);
+
+		Console.WriteLine(authTokens);
 	}
 }

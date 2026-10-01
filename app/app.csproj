@@ -43,12 +43,10 @@
 		<WindowsPackageType>None</WindowsPackageType>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
-		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
-			10.0.17763.0
-		</TargetPlatformMinVersion>
+		<SupportedOSPlatformVersion	Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion	Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion	Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
 		<AndroidSdkDirectory>/Volumes/989123430412/Library/Android/sdk</AndroidSdkDirectory>
 		<JavaSdkDirectory>/opt/homebrew/Cellar/openjdk@21/21.0.8/libexec/openjdk.jdk/Contents/Home</JavaSdkDirectory>
 
@@ -62,7 +60,8 @@
 
 	<ItemGroup>
 		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#17171a" />
+		<MauiIcon Include="Resources\AppIcon\appicon.svg"
+			ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#17171a" />
 
 		<!-- Splash Screen -->
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#17171a" BaseSize="128,128" />
@@ -121,9 +120,23 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 	</ItemGroup>
-	<ItemGroup>
-	  <Folder Include="PageModels\" />
-	  <Folder Include="Utilities\" />
-	</ItemGroup>
+	<PropertyGroup>
+		<OpenApiUrl>http://localhost:10010/swagger/Version1Public/swagger.json</OpenApiUrl>
+		<OpenApiJson>$(MSBuildProjectDirectory)/../assets/Version1Public.json</OpenApiJson>
+		<ApiClientFile>$(MSBuildProjectDirectory)/gen/Version1Public.cs</ApiClientFile>
+		<ApiClientNamespace>FaraBank.Api.Version1Public</ApiClientNamespace>
+	</PropertyGroup>
+	<Target Name="DownloadOpenApi">
+		<DownloadFile
+			SourceUrl="$(OpenApiUrl)"
+			DestinationFolder="$(MSBuildProjectDirectory)/../assets"
+			DestinationFileName="$(OpenApiJson)" />
+	</Target>
 
+	<Target Name="GenerateApiClient">
+		<MakeDir Directories="$(MSBuildProjectDirectory)/gen" />
+		<Exec Command="dotnet tool restore" />
+		<Exec
+			Command="dotnet tool run nswag openapi2csclient /input:&quot;$(OpenApiJson)&quot; /output:&quot;$(ApiClientFile)&quot; /namespace:&quot;$(ApiClientNamespace)&quot; /JsonLibrary:SystemTextJson" />
+	</Target>
 </Project>
