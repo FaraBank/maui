@@ -1,6 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FaraBank.Api.Version1Public;
+using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Core;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -10,14 +13,21 @@ public partial class AuthViewModel : ViewModelBase
 {
 	private readonly IAuthContract authProvider;
 
-	private readonly AuthOptions options;
+	private readonly AuthConfig authConfig;
+
+	private readonly ApiConfig apiConfig;
 
 	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(Loading))]
+	[NotifyPropertyChangedFor(nameof(Unauthenticated))]
+	[NotifyPropertyChangedFor(nameof(Authenticated))]
+	[NotifyPropertyChangedFor(nameof(Title))]
 	private AuthStates? state;
 
-	public AuthViewModel(IAuthContract authProvider, AuthOptions options) {
+	public AuthViewModel(IAuthContract authProvider, AuthConfig authConfig, ApiConfig apiConfig) {
 		this.authProvider = authProvider;
-		this.options = options;
+		this.authConfig = authConfig;
+		this.apiConfig = apiConfig;
 		_ = InitializeAsync();
 	}
 
@@ -60,18 +70,18 @@ public partial class AuthViewModel : ViewModelBase
 
 		// 2. Build authorization URL
 		var authorizationUrl =
-			$"{options.BaseUrl}/protocol/openid-connect/auth" +
-			$"?client_id={Uri.EscapeDataString(options.ClientId)}" +
+			$"{authConfig.BaseUrl}/protocol/openid-connect/auth" +
+			$"?client_id={Uri.EscapeDataString(authConfig.ClientId)}" +
 			"&response_type=code" +
-			$"&redirect_uri={Uri.EscapeDataString(options.RedirectUri)}" +
-			$"&scope={Uri.EscapeDataString(options.Scopes)}" +
+			$"&redirect_uri={Uri.EscapeDataString(authConfig.PostLoginRedirectUri)}" +
+			$"&scope={Uri.EscapeDataString(authConfig.Scopes)}" +
 			$"&code_challenge={Uri.EscapeDataString(codeChallenge)}" +
 			"&code_challenge_method=S256";
 
 		// 3. Open browser and wait for redirect
 		var result = await WebAuthenticator.Default.AuthenticateAsync(
 			new Uri(authorizationUrl),
-			new Uri(options.RedirectUri)
+			new Uri(authConfig.PostLoginRedirectUri)
 		);
 
 		// 4. Get authorization code from redirect
@@ -83,16 +93,15 @@ public partial class AuthViewModel : ViewModelBase
 		using var http = new HttpClient();
 
 		var tokenUrl =
-			$"{options.BaseUrl}/protocol/openid-connect/token";
+			$"{authConfig.BaseUrl}/protocol/openid-connect/token";
 
 		var tokenResponse = await http.PostAsync(
 			tokenUrl,
-			new FormUrlEncodedContent(new Dictionary<string, string>
-			{
+			new FormUrlEncodedContent(new Dictionary<string, string> {
 				["grant_type"] = "authorization_code",
-				["client_id"] = options.ClientId,
+				["client_id"] = authConfig.ClientId,
 				["code"] = code,
-				["redirect_uri"] = options.RedirectUri,
+				["redirect_uri"] = authConfig.PostLoginRedirectUri,
 				["code_verifier"] = codeVerifier,
 			}));
 
@@ -100,9 +109,22 @@ public partial class AuthViewModel : ViewModelBase
 
 		var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
 
-		var authTokens = System.Text.Json.JsonSerializer.Deserialize<AuthTokens>(tokenJson);
+		var authTokens = System.Text.Json.JsonSerializer.Deserialize<AuthTokens>(tokenJson) ?? throw new InvalidOperationException();
+		tokenJson = System.Text.Json.JsonSerializer.Serialize(authTokens);
 		await SecureStorage.Default.SetAsync(nameof(SecureStorageKeys.Tokens), tokenJson);
 
-		Console.WriteLine(authTokens);
+		var client = new Client(apiConfig.BaseUrl, http);
+		http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", authTokens.AccessToken);
+		var userDetails = await client.ProfileAsync(apiConfig.ClientID);
+		var userJson = System.Text.Json.JsonSerializer.Serialize(userDetails);
+		await SecureStorage.Default.SetAsync(nameof(SecureStorageKeys.Details), userJson);
+
+		await InitializeAsync();
+	}
+
+	[RelayCommand]
+	private async Task Logout() {
+		await authProvider.LogoutAsync();
+		await InitializeAsync();
 	}
 }

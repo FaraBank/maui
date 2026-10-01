@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Maui;
+using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Modules.Auth;
 using FaraBank.NETClient.Pages;
 using Microsoft.Extensions.Configuration;
@@ -55,9 +56,8 @@ public static class MauiProgram
 			.GetResult();
 
 		builder.Configuration.AddJsonStream(stream);
-		builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection("Auth"));
-		var authOptions = builder.Configuration.GetSection("Auth").Get<AuthOptions>();
-		builder.Services.AddSingleton(authOptions!);
+		builder.Services.AddSingleton(builder.Configuration.GetSection("Auth").Get<AuthConfig>()!);
+		builder.Services.AddSingleton(builder.Configuration.GetSection("Api").Get<ApiConfig>()!);
 
 		return builder.Build();
 #pragma warning restore CA1416

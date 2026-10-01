@@ -24,7 +24,7 @@
 			Command="{Binding AppearingCommand}" />
 	</ContentPage.Behaviors>
 
-	<StackLayout>
+	<StackLayout Padding="5,0">
 		<Grid IsVisible="{Binding Loading}">
 			<Button Text="Please wait..."></Button>
 		</Grid>
@@ -32,7 +32,7 @@
 			<Button Text="Login" Command="{Binding LoginCommand}"></Button>
 		</Grid>
 		<Grid IsVisible="{Binding Authenticated}">
-			<Button Text="Opening..."></Button>
+			<Button Text="Logout" Command="{Binding LogoutCommand}"></Button>
 		</Grid>
 	</StackLayout>
 </ContentPage>
