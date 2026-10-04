@@ -17,19 +17,19 @@ public partial class AuthViewModel : ViewModelBase
 
 	private readonly ApiConfig apiConfig;
 
-	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(Loading))]
-	[NotifyPropertyChangedFor(nameof(Unauthenticated))]
-	[NotifyPropertyChangedFor(nameof(Authenticated))]
-	[NotifyPropertyChangedFor(nameof(Title))]
-	private AuthStates? state;
-
 	public AuthViewModel(IAuthContract authProvider, AuthConfig authConfig, ApiConfig apiConfig) {
 		this.authProvider = authProvider;
 		this.authConfig = authConfig;
 		this.apiConfig = apiConfig;
 		_ = InitializeAsync();
 	}
+
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(Loading))]
+	[NotifyPropertyChangedFor(nameof(Unauthenticated))]
+	[NotifyPropertyChangedFor(nameof(Authenticated))]
+	[NotifyPropertyChangedFor(nameof(Title))]
+	public partial AuthStates? State { get; set; }
 
 	public string Title => State switch {
 		null => "Loading",
