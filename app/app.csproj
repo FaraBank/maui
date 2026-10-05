@@ -65,8 +65,7 @@
 
 	<ItemGroup>
 		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg"
-			ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#17171a" />
+		<MauiIcon Include="Resources\AppIcon\iconx.svg" Color="#17171a" />
 
 		<!-- Splash Screen -->
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#17171a" BaseSize="128,128" />
@@ -134,22 +133,15 @@
 		<ApiClientNamespace>FaraBank.Api.Version1Public</ApiClientNamespace>
 	</PropertyGroup>
 	<Target Name="DownloadOpenApi">
-		<DownloadFile
-			SourceUrl="$(OpenApiUrl)"
-			DestinationFolder="$(MSBuildProjectDirectory)/../assets"
-			DestinationFileName="$(OpenApiJson)" />
+		<DownloadFile SourceUrl="$(OpenApiUrl)" DestinationFolder="$(MSBuildProjectDirectory)/../assets" DestinationFileName="$(OpenApiJson)" />
 	</Target>
 
 	<Target Name="GenerateApiClient">
 		<MakeDir Directories="$(MSBuildProjectDirectory)/gen" />
 		<Exec Command="dotnet tool restore" />
-		<Exec
-			Command="dotnet tool run nswag openapi2csclient /input:&quot;$(OpenApiJson)&quot; /output:&quot;$(ApiClientFile)&quot; /namespace:&quot;$(ApiClientNamespace)&quot; /JsonLibrary:SystemTextJson" />
+		<Exec Command="dotnet tool run nswag openapi2csclient /input:&quot;$(OpenApiJson)&quot; /output:&quot;$(ApiClientFile)&quot; /namespace:&quot;$(ApiClientNamespace)&quot; /JsonLibrary:SystemTextJson" />
 	</Target>
-	<UsingTask
-		TaskName="GenerateBuildConfig"
-		TaskFactory="RoslynCodeTaskFactory"
-		AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+	<UsingTask TaskName="GenerateBuildConfig" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
 
 		<ParameterGroup>
 			<FilePath ParameterType="System.String" Required="true" />
@@ -177,17 +169,10 @@ public static class BuildConfig
 	</UsingTask>
 
 	<Target Name="GenerateBuildConfig" BeforeTargets="CoreCompile">
-		<Error
-			Condition="'$(FB_AUTH_REALM_URL)' == ''"
-			Text="FB_AUTH_REALM_URL environment variable is not defined." />
-		<Error
-			Condition="'$(FB_API_URL)' == ''"
-			Text="FB_API_URL environment variable is not defined." />
+		<Error Condition="'$(FB_AUTH_REALM_URL)' == ''" Text="FB_AUTH_REALM_URL environment variable is not defined." />
+		<Error Condition="'$(FB_API_URL)' == ''" Text="FB_API_URL environment variable is not defined." />
 
-		<GenerateBuildConfig
-			FilePath="$(MSBuildProjectDirectory)/BuildConfig.cs"
-			AuthRealmUrl="$(FB_AUTH_REALM_URL)" 
-			ApiUrl="$(FB_API_URL)" />
+		<GenerateBuildConfig FilePath="$(MSBuildProjectDirectory)/BuildConfig.cs" AuthRealmUrl="$(FB_AUTH_REALM_URL)" ApiUrl="$(FB_API_URL)" />
 	</Target>
 
 </Project>

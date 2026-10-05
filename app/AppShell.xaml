@@ -5,7 +5,7 @@
     xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.SegmentedControl;assembly=Syncfusion.Maui.Toolkit"
     xmlns:pages="clr-namespace:FaraBank.NETClient.Pages"
     FlyoutBehavior="Flyout"
-    Title="Maui">
+    Title="FaraBank">
 
     <ShellContent
         Title="Dashboard"
