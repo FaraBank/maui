@@ -34,8 +34,8 @@ public class AuthService(AuthConfig authConfig) : IAuthContract
 		}
 
 		var logoutUrl =
-			$"{authConfig.BaseUrl}/protocol/openid-connect/logout" +
-			$"?client_id={Uri.EscapeDataString(authConfig.ClientId)}" +
+			$"{authConfig.RealmUrl}/protocol/openid-connect/logout" +
+			$"?client_id={Uri.EscapeDataString(authConfig.ClientID)}" +
 			$"&id_token_hint={Uri.EscapeDataString(authTokens.IdToken)}" +
 			$"&post_logout_redirect_uri={Uri.EscapeDataString(authConfig.PostLogoutRedirectUri)}";
 

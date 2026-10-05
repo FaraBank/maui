@@ -59,6 +59,8 @@ public partial class AuthViewModel : ViewModelBase
 			.Replace('/', '_');
 	}
 
+	private static bool IsUrl(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+
 	private async Task InitializeAsync() {
 		State = await this.authProvider.StateAsync();
 	}
@@ -68,21 +70,29 @@ public partial class AuthViewModel : ViewModelBase
 		// 1. Generate PKCE values
 		var (codeVerifier, codeChallenge) = GeneratePkceCodeChallenge();
 
+		if (!IsUrl(authConfig.RealmUrl)) {
+			throw new InvalidOperationException($"value `{authConfig.RealmUrl}` is not valid url. Define it by env variable Auth__BaseUrl.");
+		}
+
 		// 2. Build authorization URL
 		var authorizationUrl =
-			$"{authConfig.BaseUrl}/protocol/openid-connect/auth" +
-			$"?client_id={Uri.EscapeDataString(authConfig.ClientId)}" +
+			$"{authConfig.RealmUrl}/protocol/openid-connect/auth" +
+			$"?client_id={Uri.EscapeDataString(authConfig.ClientID)}" +
 			"&response_type=code" +
 			$"&redirect_uri={Uri.EscapeDataString(authConfig.PostLoginRedirectUri)}" +
 			$"&scope={Uri.EscapeDataString(authConfig.Scopes)}" +
 			$"&code_challenge={Uri.EscapeDataString(codeChallenge)}" +
 			"&code_challenge_method=S256";
 
+		await Console.Error.WriteLineAsync("--------------------------------Starting authentication...");
+
 		// 3. Open browser and wait for redirect
 		var result = await WebAuthenticator.Default.AuthenticateAsync(
 			new Uri(authorizationUrl),
 			new Uri(authConfig.PostLoginRedirectUri)
 		);
+
+		await Console.Error.WriteLineAsync("--------------------------------Authentication returned!");
 
 		// 4. Get authorization code from redirect
 		if (!result.Properties.TryGetValue("code", out var code)) {
@@ -92,24 +102,31 @@ public partial class AuthViewModel : ViewModelBase
 		// 5. Exchange code + PKCE verifier for tokens
 		using var http = new HttpClient();
 
-		var tokenUrl =
-			$"{authConfig.BaseUrl}/protocol/openid-connect/token";
+		var tokenUrl = $"{authConfig.RealmUrl}/protocol/openid-connect/token";
 
 		var tokenResponse = await http.PostAsync(
 			tokenUrl,
 			new FormUrlEncodedContent(new Dictionary<string, string> {
 				["grant_type"] = "authorization_code",
-				["client_id"] = authConfig.ClientId,
+				["client_id"] = authConfig.ClientID,
 				["code"] = code,
 				["redirect_uri"] = authConfig.PostLoginRedirectUri,
 				["code_verifier"] = codeVerifier,
 			}));
 
+		await Console.Error.WriteLineAsync("--------------------------------Token returned!");
+
 		tokenResponse.EnsureSuccessStatusCode();
+
+		await Console.Error.WriteLineAsync("--------------------------------Token is OK!");
 
 		var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
 
+		await Console.Error.WriteLineAsync("--------------------------------Token is JSON!");
+
 		var authTokens = System.Text.Json.JsonSerializer.Deserialize<AuthTokens>(tokenJson) ?? throw new InvalidOperationException();
+		await Console.Error.WriteLineAsync("--------------------------------Token is AuthTokens!");
+
 		tokenJson = System.Text.Json.JsonSerializer.Serialize(authTokens);
 		await SecureStorage.Default.SetAsync(nameof(SecureStorageKeys.Tokens), tokenJson);
 

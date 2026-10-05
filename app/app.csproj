@@ -59,6 +59,9 @@
 		<Company>No1</Company>
 		<Product>FaraBank.NETClient</Product>
 	</PropertyGroup>
+	<PropertyGroup>
+		<LangVersion>preview</LangVersion>
+	</PropertyGroup>
 
 	<ItemGroup>
 		<!-- App Icon -->
@@ -66,7 +69,7 @@
 			ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#17171a" />
 
 		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#ffffffff" BaseSize="128,128" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#17171a" BaseSize="128,128" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
@@ -143,4 +146,48 @@
 		<Exec
 			Command="dotnet tool run nswag openapi2csclient /input:&quot;$(OpenApiJson)&quot; /output:&quot;$(ApiClientFile)&quot; /namespace:&quot;$(ApiClientNamespace)&quot; /JsonLibrary:SystemTextJson" />
 	</Target>
+	<UsingTask
+		TaskName="GenerateBuildConfig"
+		TaskFactory="RoslynCodeTaskFactory"
+		AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+
+		<ParameterGroup>
+			<FilePath ParameterType="System.String" Required="true" />
+			<AuthRealmUrl ParameterType="System.String" Required="true" />
+			<ApiUrl ParameterType="System.String" Required="true" />
+		</ParameterGroup>
+
+		<Task>
+			<Using Namespace="System.IO" />
+
+			<Code Type="Fragment" Language="C#"><![CDATA[
+				var content = $@"namespace FaraBank.NETClient;
+
+public static class BuildConfig
+{{
+#pragma warning disable S1075
+	public const string AuthRealmUrl = ""{AuthRealmUrl}"";
+	public const string ApiUrl = ""{ApiUrl}"";
+#pragma warning restore S1075
+}}";
+
+				File.WriteAllText(FilePath, content);
+			]]></Code>
+		</Task>
+	</UsingTask>
+
+	<Target Name="GenerateBuildConfig" BeforeTargets="CoreCompile">
+		<Error
+			Condition="'$(FB_AUTH_REALM_URL)' == ''"
+			Text="FB_AUTH_REALM_URL environment variable is not defined." />
+		<Error
+			Condition="'$(FB_API_URL)' == ''"
+			Text="FB_API_URL environment variable is not defined." />
+
+		<GenerateBuildConfig
+			FilePath="$(MSBuildProjectDirectory)/BuildConfig.cs"
+			AuthRealmUrl="$(FB_AUTH_REALM_URL)" 
+			ApiUrl="$(FB_API_URL)" />
+	</Target>
+
 </Project>

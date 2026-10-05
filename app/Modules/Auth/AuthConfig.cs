@@ -1,3 +1,3 @@
 namespace FaraBank.NETClient.Modules.Auth;
 
-public record AuthConfig(string BaseUrl, string ClientId, string PostLoginRedirectUri, string Scopes, string PostLogoutRedirectUri);
+public record AuthConfig(string ClientID, string PostLoginRedirectUri, string Scopes, string PostLogoutRedirectUri, string RealmUrl = BuildConfig.AuthRealmUrl);
