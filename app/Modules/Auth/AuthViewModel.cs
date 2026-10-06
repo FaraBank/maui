@@ -48,4 +48,9 @@ public partial class AuthViewModel : ViewModelBase
 		await authProvider.LogoutAsync();
 		await InitializeAsync();
 	}
+
+	[RelayCommand]
+	private async Task Dashboard() {
+		await Shell.Current.GoToAsync("///baf");
+	}
 }

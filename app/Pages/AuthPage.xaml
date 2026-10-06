@@ -7,6 +7,7 @@
              x:Class="FaraBank.NETClient.Pages.AuthPage"
              x:DataType="viewModels:AuthViewModel"
              x:Name="OverviewPage"
+			 xmlns:flavor="clr-namespace:Flavor.Maui.Controls;assembly=Flavor.Maui"
              Title="{Binding Title}">
 
 	<ContentPage.Behaviors>
@@ -32,7 +33,13 @@
 			<Button Text="Login" Command="{Binding LoginCommand}"></Button>
 		</Grid>
 		<Grid IsVisible="{Binding Authenticated}">
-			<Button Text="Logout" Command="{Binding LogoutCommand}"></Button>
+			<VerticalStackLayout Spacing="5">
+				<Button Text="Dasgboard" Command="{Binding DashboardCommand}"/>
+				<Button Text="Logout" Command="{Binding LogoutCommand}"/>
+				<flavor:FlavorTextField Label="Name" Placeholder="Enter your name" />
+				<flavor:FlavorTextField Label="Email" Variant="Filled" InputType="Email" />
+				<flavor:FlavorTextField Label="Phone" Variant="Standard" InputType="Telephone" />
+			</VerticalStackLayout>
 		</Grid>
 	</StackLayout>
 </ContentPage>

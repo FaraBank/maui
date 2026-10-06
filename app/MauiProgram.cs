@@ -2,6 +2,7 @@
 using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Modules.Auth;
 using FaraBank.NETClient.Pages;
+using Flavor.Maui.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Syncfusion.Maui.Toolkit.Hosting;
@@ -15,6 +16,7 @@ public static class MauiProgram
 		var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()
+			.UseFlavor()
 			.UseMauiCommunityToolkit()
 			.ConfigureSyncfusionToolkit()
 			.ConfigureMauiHandlers(handlers => {

@@ -11,9 +11,17 @@
         Title="Dashboard"
         Icon="{StaticResource IconDashboard}"
         ContentTemplate="{DataTemplate pages:AuthPage}"
-        Route="main"
-        SemanticProperties.Description="Dashboard"
-        SemanticProperties.Hint="Navigate to dashboard"/>
+        Route="auth"
+        SemanticProperties.Description="Authentication"
+        SemanticProperties.Hint="Navigate to Authentication"/>
+
+    <ShellContent
+        Title="Dashboard"
+        Icon="{StaticResource IconDashboard}"
+        ContentTemplate="{DataTemplate pages:BankAccountFormPage}"
+        Route="baf"
+        SemanticProperties.Description="Bank Account From"
+        SemanticProperties.Hint="Navigate to Bank Account Form"/>
 
     <Shell.FlyoutFooterTemplate>
         <DataTemplate>

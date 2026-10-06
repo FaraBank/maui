@@ -3,7 +3,7 @@
 	<PropertyGroup>
 		<TargetFrameworks>net10.0-android</TargetFrameworks>
 		<TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
-		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+		<!-- <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks> -->
 
 		<!-- Note for MacCatalyst:
 		The default runtime is maccatalyst-x64, except in Release config, in which case the default is
@@ -58,8 +58,6 @@
 		<Authors>Hank Benz</Authors>
 		<Company>No1</Company>
 		<Product>FaraBank.NETClient</Product>
-	</PropertyGroup>
-	<PropertyGroup>
 		<LangVersion>preview</LangVersion>
 	</PropertyGroup>
 
@@ -125,6 +123,15 @@
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
+	</ItemGroup>
+	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
+	  <PackageReference Include="Flavor.Maui" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0-ios'">
+	  <PackageReference Include="Flavor.Maui" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0-maccatalyst'">
+	  <PackageReference Include="Flavor.Maui" />
 	</ItemGroup>
 	<PropertyGroup>
 		<OpenApiUrl>http://localhost:10010/swagger/Version1Public/swagger.json</OpenApiUrl>
