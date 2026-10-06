@@ -30,15 +30,17 @@
 			<Button Text="Please wait..."></Button>
 		</Grid>
 		<Grid IsVisible="{Binding Unauthenticated}">
-			<Button Text="Login" Command="{Binding LoginCommand}"></Button>
+			<VerticalStackLayout Spacing="5" VerticalOptions="Center">
+				<Button Text="Login" Command="{Binding LoginCommand}"/>
+			</VerticalStackLayout>
 		</Grid>
 		<Grid IsVisible="{Binding Authenticated}">
-			<VerticalStackLayout Spacing="5">
+			<VerticalStackLayout Spacing="5" VerticalOptions="Center">
 				<Button Text="Dasgboard" Command="{Binding DashboardCommand}"/>
 				<Button Text="Logout" Command="{Binding LogoutCommand}"/>
 				<flavor:FlavorTextField Label="Name" Placeholder="Enter your name" />
-				<flavor:FlavorTextField Label="Email" Variant="Filled" InputType="Email" />
-				<flavor:FlavorTextField Label="Phone" Variant="Standard" InputType="Telephone" />
+				<flavor:FlavorTextField Label="Email" InputType="Email" />
+				<flavor:FlavorTextField Label="Phone" InputType="Telephone" />
 			</VerticalStackLayout>
 		</Grid>
 	</StackLayout>
