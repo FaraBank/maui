@@ -1,0 +1,21 @@
+<ContentPage 
+		xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+		x:Class="FaraBank.NETClient.Pages.BankAccountFormPage"
+        xmlns:viewModels="clr-namespace:FaraBank.NETClient.Modules.BankAccount.Form"
+		x:DataType="viewModels:BankAccountFormViewModel"
+		xmlns:flavor="clr-namespace:Flavor.Maui.Controls;assembly=Flavor.Maui"
+		Title="{Binding Title}">
+	<VerticalStackLayout Padding="5" Spacing="5">
+		<Picker Title="Bank Enterprise"
+			ItemsSource="{Binding BankEnterprises}"
+			ItemDisplayBinding="{Binding Name}"
+			SelectedItem="{Binding BankEnterprise}" />
+		<flavor:FlavorTextField Label="Name" Placeholder="Account name (optional)" Text="{Binding Name}" />
+		<flavor:FlavorTextField Label="Number" Placeholder="Account number (optional)" Text="{Binding Number}" />
+		<flavor:FlavorTextField Label="IBAN" Placeholder="Account IBAN *" Text="{Binding IBAN}" />
+		<flavor:FlavorTextField Label="Currency" Placeholder="Account currecy *" Text="{Binding Currency}" />
+		<flavor:FlavorTextField Label="Balance" Placeholder="Account balance *" Text="{Binding Balance}" />
+		<flavor:FlavorTextField Label="Holder" Placeholder="Account holder name (optional)" Text="{Binding Holder}" />
+	</VerticalStackLayout>
+</ContentPage>

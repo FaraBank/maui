@@ -7,4 +7,6 @@ public interface IAuthContract
 	Task LogoutAsync(CancellationToken cancellationToken = default);
 
 	Task LoginAsync(CancellationToken cancellationToken = default);
+
+	Task<T> Call<T>(Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken = default);
 }

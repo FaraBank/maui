@@ -1,6 +1,8 @@
 ﻿using CommunityToolkit.Maui;
+using FaraBank.Api.Version1Public;
 using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Modules.Auth;
+using FaraBank.NETClient.Modules.BankAccount.Form;
 using FaraBank.NETClient.Pages;
 using Flavor.Maui.Extensions;
 using Microsoft.Extensions.Configuration;
@@ -50,8 +52,13 @@ public static class MauiProgram
 #endif
 
 		builder.Services.AddSingleton<AuthViewModel>();
-		builder.Services.AddSingleton<IAuthContract, AuthService>();
 		builder.Services.AddTransient<AuthPage>();
+
+		builder.Services.AddTransient<AuthHandler>();
+		builder.Services.AddSingleton<BankAccountFormViewModel>();
+		builder.Services.AddTransient<BankAccountFormPage>();
+
+		builder.Services.AddSingleton<IAuthContract, AuthService>();
 
 		var platformConfig =
 #if ANDROID
@@ -64,7 +71,9 @@ public static class MauiProgram
 		using var stream = FileSystem.OpenAppPackageFileAsync(platformConfig).GetAwaiter().GetResult();
 		builder.Configuration.AddJsonStream(stream);
 		builder.Services.AddSingleton(builder.Configuration.GetSection("Auth").Get<AuthConfig>() ?? throw new InvalidOperationException("Auth section returns empty configuration"));
-		builder.Services.AddSingleton(builder.Configuration.GetSection("Api").Get<ApiConfig>() ?? throw new InvalidOperationException("Api section returns empty configuration"));
+		var apiConfig = builder.Configuration.GetSection("Api").Get<ApiConfig>() ?? throw new InvalidOperationException("Api section returns empty configuration");
+		builder.Services.AddSingleton(apiConfig);
+		builder.Services.AddHttpClient(nameof(Client)).AddHttpMessageHandler<AuthHandler>().AddTypedClient<Client>(http => new Client(apiConfig.BaseUrl, http));
 
 		return builder.Build();
 #pragma warning restore CA1416
