@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace FaraBank.NETClient.Modules.Auth;
 
-public record AuthTokens(
+public record IssuedTokens(
 	[property: JsonPropertyName("access_token")]
 	string AccessToken,
 

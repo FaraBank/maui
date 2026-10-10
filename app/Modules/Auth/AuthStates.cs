@@ -6,5 +6,5 @@ public abstract record AuthStates
 
 	public sealed record Unauthenticated : AuthStates;
 
-	public sealed record Authenticated(AuthTokens Tokens, UserDetails Details) : AuthStates;
+	public sealed record Authenticated(StoredTokens Tokens, UserDetails Details) : AuthStates;
 }

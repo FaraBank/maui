@@ -17,29 +17,32 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 
 	private bool disposed;
 
-	public AuthTokens? AuthTokens { get; private set; }
+	public StoredTokens? StoredToken { get; private set; }
 
 	public UserDetails? UserDetails { get; private set; }
 
 	async Task<AuthStates> IAuthContract.StateAsync(CancellationToken cancellationToken) {
 		var tokensJson = await SecureStorage.Default.GetAsync(nameof(SecureStorageKeys.Tokens));
 		if (string.IsNullOrWhiteSpace(tokensJson)) {
-			this.AuthTokens = null;
-			this.UserDetails = null;
+			ClearCache();
 			return AuthStates.UnauthenticatedInstance;
 		}
 
 		var detailsJson = await SecureStorage.Default.GetAsync(nameof(SecureStorageKeys.Details));
 		if (string.IsNullOrWhiteSpace(detailsJson)) {
-			this.AuthTokens = null;
-			this.UserDetails = null;
+			ClearCache();
 			return AuthStates.UnauthenticatedInstance;
 		}
 
-		this.AuthTokens = JsonSerializer.Deserialize<AuthTokens>(tokensJson) ?? throw new InvalidOperationException($"Unable to parse below json as AuthToken class: \n{tokensJson}");
-		this.UserDetails = JsonSerializer.Deserialize<UserDetails>(detailsJson) ?? throw new InvalidOperationException($"Unable to parse below json as UserDetails class: \n{detailsJson}");
+		this.StoredToken = JsonSerializer.Deserialize<StoredTokens>(tokensJson) ?? throw new InvalidOperationException($"Unable to parse below json as {nameof(StoredToken)} class: \n{tokensJson}");
+		this.UserDetails = JsonSerializer.Deserialize<UserDetails>(detailsJson) ?? throw new InvalidOperationException($"Unable to parse below json as {nameof(UserDetails)} class: \n{detailsJson}");
 
-		return new AuthStates.Authenticated(AuthTokens!, UserDetails!);
+		if (this.StoredToken.IssuedTokens == default || this.StoredToken.AccessTokenExpiration == default || this.StoredToken.RefreshTokenExpiration == default) {
+			ClearCache();
+			return AuthStates.UnauthenticatedInstance;
+		}
+
+		return new AuthStates.Authenticated(StoredToken!, UserDetails!);
 	}
 
 	async Task IAuthContract.LogoutAsync(CancellationToken cancellationToken) {
@@ -49,7 +52,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 			return;
 		}
 
-		var authTokens = JsonSerializer.Deserialize<AuthTokens>(tokensJson);
+		var authTokens = JsonSerializer.Deserialize<StoredTokens>(tokensJson);
 		if (authTokens == null) {
 			this.DeleteTokens();
 			return;
@@ -58,7 +61,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 		var logoutUrl =
 			$"{authConfig.RealmUrl}/protocol/openid-connect/logout" +
 			$"?client_id={Uri.EscapeDataString(authConfig.ClientID)}" +
-			$"&id_token_hint={Uri.EscapeDataString(authTokens.IdToken)}" +
+			$"&id_token_hint={Uri.EscapeDataString(authTokens.IssuedTokens.IdToken)}" +
 			$"&post_logout_redirect_uri={Uri.EscapeDataString(authConfig.PostLogoutRedirectUri)}";
 
 		await Launcher.Default.OpenAsync(logoutUrl);
@@ -76,7 +79,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 	}
 
 	async Task<T> IAuthContract.Call<T>(Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken) {
-		if (this.AuthTokens is null) {
+		if (this.StoredToken is null) {
 			throw new InvalidOperationException("User is not authenticated.");
 		}
 
@@ -85,7 +88,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 			throw new InvalidOperationException("Authentication token could not be refreshed.");
 		}
 
-		var accessToken = this.AuthTokens?.AccessToken ?? throw new InvalidOperationException("User is not authenticated.");
+		var accessToken = this.StoredToken?.IssuedTokens.AccessToken ?? throw new InvalidOperationException("User is not authenticated.");
 		try {
 			return await action(cancellationToken);
 		} catch (ApiException exception) when (exception.StatusCode == (int)HttpStatusCode.Unauthorized) {
@@ -115,41 +118,9 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 		this.disposed = true;
 	}
 
-	private static bool IsJwtExpired(string jwt, TimeSpan skew) {
-		if (!TryGetJwtExpiry(jwt, out var expiresAt)) {
-			return false;
-		}
-
+	private static bool IsJwtExpired(long expiration, TimeSpan skew) {
+		var expiresAt = DateTimeOffset.FromUnixTimeSeconds(expiration);
 		return expiresAt <= DateTimeOffset.UtcNow.Add(skew);
-	}
-
-	private static bool TryGetJwtExpiry(string jwt, out DateTimeOffset expiresAt) {
-		expiresAt = default;
-		if (string.IsNullOrWhiteSpace(jwt)) {
-			return false;
-		}
-
-		var parts = jwt.Split('.');
-		if (parts.Length < 2) {
-			return false;
-		}
-
-		try {
-			var json = Encoding.UTF8.GetString(Base64UrlDecode(parts[1]));
-			using var document = JsonDocument.Parse(json);
-			if (!document.RootElement.TryGetProperty("exp", out var exp) || !exp.TryGetInt64(out var seconds)) {
-				return false;
-			}
-
-			expiresAt = DateTimeOffset.FromUnixTimeSeconds(seconds);
-			return true;
-		} catch (FormatException) {
-			return false;
-		} catch (JsonException) {
-			return false;
-		} catch (ArgumentException) {
-			return false;
-		}
 	}
 
 	private static (string Verifier, string Challenge) GeneratePkceCodeChallenge() {
@@ -167,34 +138,29 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 			.Replace('/', '_');
 	}
 
-	private static byte[] Base64UrlDecode(string value) {
-		var padded = value.Replace('-', '+').Replace('_', '/');
-		var remainder = padded.Length % 4;
-		if (remainder > 0) {
-			padded = padded.PadRight(padded.Length + (4 - remainder), '=');
-		}
-
-		return Convert.FromBase64String(padded);
-	}
-
 	private static bool IsUrl(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+
+	private void ClearCache() {
+		this.StoredToken = null;
+		this.UserDetails = null;
+	}
 
 	private async Task<bool> TryRefreshAsync(CancellationToken cancellationToken, string? rejectedAccessToken) {
 		await this.refreshLock.WaitAsync(cancellationToken);
 		try {
-			var tokens = this.AuthTokens;
+			var tokens = this.StoredToken;
 			if (tokens is null) {
 				return false;
 			}
 
 			var refreshRequired = rejectedAccessToken is null
-				? IsJwtExpired(tokens.AccessToken, AccessTokenRefreshSkew)
-				: tokens.AccessToken == rejectedAccessToken;
+				? IsJwtExpired(tokens.AccessTokenExpiration, AccessTokenRefreshSkew)
+				: tokens.IssuedTokens.AccessToken == rejectedAccessToken;
 			if (!refreshRequired) {
 				return true;
 			}
 
-			if (string.IsNullOrWhiteSpace(tokens.RefreshToken) || IsJwtExpired(tokens.RefreshToken, TimeSpan.Zero)) {
+			if (string.IsNullOrWhiteSpace(tokens.IssuedTokens.RefreshToken) || IsJwtExpired(tokens.RefreshTokenExpiration, TimeSpan.Zero)) {
 				return false;
 			}
 
@@ -204,7 +170,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 				new FormUrlEncodedContent(new Dictionary<string, string> {
 					["grant_type"] = "refresh_token",
 					["client_id"] = authConfig.ClientID,
-					["refresh_token"] = tokens.RefreshToken,
+					["refresh_token"] = tokens.IssuedTokens.RefreshToken,
 				}),
 				cancellationToken);
 
@@ -212,9 +178,9 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 				return false;
 			}
 
-			AuthTokens? refreshed;
+			IssuedTokens? refreshed;
 			try {
-				refreshed = JsonSerializer.Deserialize<AuthTokens>(await response.Content.ReadAsStringAsync(cancellationToken));
+				refreshed = JsonSerializer.Deserialize<IssuedTokens>(await response.Content.ReadAsStringAsync(cancellationToken));
 			} catch (JsonException) {
 				return false;
 			}
@@ -224,14 +190,14 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 			}
 
 			if (string.IsNullOrWhiteSpace(refreshed.RefreshToken)) {
-				refreshed = refreshed with { RefreshToken = tokens.RefreshToken };
+				refreshed = refreshed with { RefreshToken = tokens.IssuedTokens.RefreshToken };
 			}
 
 			if (string.IsNullOrWhiteSpace(refreshed.IdToken)) {
-				refreshed = refreshed with { IdToken = tokens.IdToken };
+				refreshed = refreshed with { IdToken = tokens.IssuedTokens.IdToken };
 			}
 
-			this.AuthTokens = refreshed;
+			this.StoredToken = StoredTokens.From(refreshed);
 			await SecureStorage.Default.SetAsync(nameof(SecureStorageKeys.Tokens), JsonSerializer.Serialize(refreshed));
 			return true;
 		} finally {
@@ -240,8 +206,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 	}
 
 	private void DeleteTokens() {
-		this.AuthTokens = null;
-		this.UserDetails = null;
+		ClearCache();
 		SecureStorage.Default.Remove(nameof(SecureStorageKeys.Tokens));
 		SecureStorage.Default.Remove(nameof(SecureStorageKeys.Details));
 	}
@@ -305,11 +270,11 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 
 		await Console.Error.WriteLineAsync("--------------------------------Token is JSON!");
 
-		var authTokens = System.Text.Json.JsonSerializer.Deserialize<AuthTokens>(tokenJson) ?? throw new InvalidOperationException();
-		this.AuthTokens = authTokens;
+		var authTokens = System.Text.Json.JsonSerializer.Deserialize<IssuedTokens>(tokenJson) ?? throw new InvalidOperationException();
+		this.StoredToken = StoredTokens.From(authTokens);
 		await Console.Error.WriteLineAsync("--------------------------------Token is AuthTokens!");
 
-		tokenJson = System.Text.Json.JsonSerializer.Serialize(authTokens);
+		tokenJson = System.Text.Json.JsonSerializer.Serialize(StoredToken);
 		await SecureStorage.Default.SetAsync(nameof(SecureStorageKeys.Tokens), tokenJson);
 
 		var client = new Client(apiConfig.BaseUrl, http);

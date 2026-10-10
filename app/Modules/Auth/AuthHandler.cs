@@ -9,11 +9,11 @@ public class AuthHandler : DelegatingHandler
 		HttpRequestMessage request,
 		CancellationToken cancellationToken
 	) {
-		var tokensJson = (await SecureStorage.Default.GetAsync(SecureStorageKeys.Tokens.ToString())) ?? throw new InvalidOperationException();
-		var tokensObj = JsonSerializer.Deserialize<AuthTokens>(tokensJson) ?? throw new InvalidOperationException();
+		var tokensJson = (await SecureStorage.Default.GetAsync(nameof(SecureStorageKeys.Tokens))) ?? throw new InvalidOperationException();
+		var tokensObj = JsonSerializer.Deserialize<StoredTokens>(tokensJson) ?? throw new InvalidOperationException();
 
-		if (!string.IsNullOrWhiteSpace(tokensObj.AccessToken)) {
-			request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", tokensObj.AccessToken);
+		if (!string.IsNullOrWhiteSpace(tokensObj.IssuedTokens.AccessToken)) {
+			request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", tokensObj.IssuedTokens.AccessToken);
 		}
 
 		return await base.SendAsync(request, cancellationToken);
