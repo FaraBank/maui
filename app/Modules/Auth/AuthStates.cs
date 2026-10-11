@@ -1,4 +1,6 @@
-﻿namespace FaraBank.NETClient.Modules.Auth;
+﻿using FaraBank.Api.Version1Public;
+
+namespace FaraBank.NETClient.Modules.Auth;
 
 public abstract record AuthStates
 {
@@ -6,5 +8,5 @@ public abstract record AuthStates
 
 	public sealed record Unauthenticated : AuthStates;
 
-	public sealed record Authenticated(StoredTokens Tokens, UserDetails Details) : AuthStates;
+	public sealed record Authenticated(StoredTokens Tokens, LoggedInUser Details) : AuthStates;
 }

@@ -6,6 +6,7 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace FaraBank.NETClient.Modules.Auth;
 
@@ -19,7 +20,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 
 	public StoredTokens? StoredToken { get; private set; }
 
-	public UserDetails? UserDetails { get; private set; }
+	public LoggedInUser? UserDetails { get; private set; }
 
 	async Task<AuthStates> IAuthContract.StateAsync(CancellationToken cancellationToken) {
 		var tokensJson = await SecureStorage.Default.GetAsync(nameof(SecureStorageKeys.Tokens));
@@ -34,13 +35,12 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 			return AuthStates.UnauthenticatedInstance;
 		}
 
-		this.StoredToken = JsonSerializer.Deserialize<StoredTokens>(tokensJson) ?? throw new InvalidOperationException($"Unable to parse below json as {nameof(StoredToken)} class: \n{tokensJson}");
-		this.UserDetails = JsonSerializer.Deserialize<UserDetails>(detailsJson) ?? throw new InvalidOperationException($"Unable to parse below json as {nameof(UserDetails)} class: \n{detailsJson}");
+		var options = new JsonSerializerOptions {
+			UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+		};
 
-		if (this.StoredToken.IssuedTokens == default || this.StoredToken.AccessTokenExpiration == default || this.StoredToken.RefreshTokenExpiration == default) {
-			ClearCache();
-			return AuthStates.UnauthenticatedInstance;
-		}
+		this.StoredToken = JsonSerializer.Deserialize<StoredTokens>(tokensJson, options) ?? throw new InvalidOperationException($"Unable to parse below json as {nameof(StoredToken)} class: \n{tokensJson}");
+		this.UserDetails = JsonSerializer.Deserialize<LoggedInUser>(detailsJson, options) ?? throw new InvalidOperationException($"Unable to parse below json as {nameof(UserDetails)} class: \n{detailsJson}");
 
 		return new AuthStates.Authenticated(StoredToken!, UserDetails!);
 	}
@@ -238,8 +238,6 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 			cancellationToken: cancellationToken
 			);
 
-		await Console.Error.WriteLineAsync("--------------------------------Authentication returned!");
-
 		// 4. Get authorization code from redirect
 		if (!result.Properties.TryGetValue("code", out var code)) {
 			throw new InvalidOperationException("Authorization code was not returned.");
@@ -260,19 +258,12 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 				["code_verifier"] = codeVerifier,
 			}));
 
-		await Console.Error.WriteLineAsync("--------------------------------Token returned!");
-
 		tokenResponse.EnsureSuccessStatusCode();
-
-		await Console.Error.WriteLineAsync("--------------------------------Token is OK!");
 
 		var tokenJson = await tokenResponse.Content.ReadAsStringAsync(cancellationToken);
 
-		await Console.Error.WriteLineAsync("--------------------------------Token is JSON!");
-
 		var authTokens = System.Text.Json.JsonSerializer.Deserialize<IssuedTokens>(tokenJson) ?? throw new InvalidOperationException();
 		this.StoredToken = StoredTokens.From(authTokens);
-		await Console.Error.WriteLineAsync("--------------------------------Token is AuthTokens!");
 
 		tokenJson = System.Text.Json.JsonSerializer.Serialize(StoredToken);
 		await SecureStorage.Default.SetAsync(nameof(SecureStorageKeys.Tokens), tokenJson);

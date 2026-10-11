@@ -1,10 +1,15 @@
 ﻿using FaraBank.NETClient.Modules.Auth;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace FaraBank.NETClient.Modules;
 
-public record StoredTokens(IssuedTokens IssuedTokens, long AccessTokenExpiration, long RefreshTokenExpiration)
+public record StoredTokens(
+	[property: JsonRequired] IssuedTokens IssuedTokens,
+	[property: JsonRequired] long AccessTokenExpiration,
+	[property: JsonRequired] long RefreshTokenExpiration
+)
 {
 	internal static StoredTokens From(IssuedTokens issuredToken) {
 		var accessExpiration = GetJwtExpiry(issuredToken.AccessToken) ?? throw new InvalidDataException("Unable to extract access token's expiration.");
