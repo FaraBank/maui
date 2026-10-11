@@ -83,7 +83,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 			throw new InvalidOperationException("User is not authenticated.");
 		}
 
-		if (!await this.TryRefreshAsync(cancellationToken, rejectedAccessToken: null)) {
+		if (!await this.TryRefreshAsync(rejectedAccessToken: null, cancellationToken)) {
 			this.DeleteTokens();
 			throw new InvalidOperationException("Authentication token could not be refreshed.");
 		}
@@ -92,7 +92,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 		try {
 			return await action(cancellationToken);
 		} catch (ApiException exception) when (exception.StatusCode == (int)HttpStatusCode.Unauthorized) {
-			if (!await this.TryRefreshAsync(cancellationToken, rejectedAccessToken: accessToken)) {
+			if (!await this.TryRefreshAsync(rejectedAccessToken: accessToken, cancellationToken)) {
 				this.DeleteTokens();
 				throw;
 			}
@@ -145,7 +145,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 		this.UserDetails = null;
 	}
 
-	private async Task<bool> TryRefreshAsync(CancellationToken cancellationToken, string? rejectedAccessToken) {
+	private async Task<bool> TryRefreshAsync(string? rejectedAccessToken, CancellationToken cancellationToken = default) {
 		await this.refreshLock.WaitAsync(cancellationToken);
 		try {
 			var tokens = this.StoredToken;
@@ -198,7 +198,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 			}
 
 			this.StoredToken = StoredTokens.From(refreshed);
-			await SecureStorage.Default.SetAsync(nameof(SecureStorageKeys.Tokens), JsonSerializer.Serialize(refreshed));
+			await SecureStorage.Default.SetAsync(nameof(SecureStorageKeys.Tokens), JsonSerializer.Serialize(StoredToken));
 			return true;
 		} finally {
 			this.refreshLock.Release();
@@ -266,7 +266,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 
 		await Console.Error.WriteLineAsync("--------------------------------Token is OK!");
 
-		var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
+		var tokenJson = await tokenResponse.Content.ReadAsStringAsync(cancellationToken);
 
 		await Console.Error.WriteLineAsync("--------------------------------Token is JSON!");
 

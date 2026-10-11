@@ -3,6 +3,7 @@ using FaraBank.Api.Version1Public;
 using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Core;
 using FaraBank.NETClient.Modules.Auth;
+using Microsoft.Extensions.Logging;
 
 namespace FaraBank.NETClient.Modules.BankAccount.Form;
 
@@ -11,11 +12,13 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	private readonly Client api;
 	private readonly ApiConfig apiConfig;
 	private readonly IAuthContract auth;
+	private readonly ILogger<BankAccountFormViewModel> logger;
 
-	public BankAccountFormViewModel(IAuthContract auth, ApiConfig apiConfig, Client api) {
+	public BankAccountFormViewModel(IAuthContract auth, ApiConfig apiConfig, Client api, ILogger<BankAccountFormViewModel> logger) {
 		this.api = api;
 		this.apiConfig = apiConfig;
 		this.auth = auth;
+		this.logger = logger;
 		_ = Initialize();
 	}
 
@@ -50,7 +53,11 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	public partial BankEnterprisePublicPortable? BankEnterprise { get; set; }
 
 	private async Task Initialize() {
-		BankEnterprises = await auth.Call(cancellationToken => api.BankEnterprisesAsync(apiConfig.ClientID, cancellationToken));
-		Console.WriteLine($"BankEnterprises: ${BankEnterprises.Count()}");
+		try {
+			BankEnterprises = await auth.Call(cancellationToken => api.BankEnterprisesAsync(apiConfig.ClientID, cancellationToken));
+			logger.LogInformation("BankEnterprises: {Count}", BankEnterprises.Count());
+		} catch (Exception exception) {
+			logger.LogError(exception, "Error happened during Initialize.");
+		}
 	}
 }

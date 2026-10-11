@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Maui;
 using FaraBank.Api.Version1Public;
 using FaraBank.NETClient.Configs;
+using FaraBank.NETClient.Core;
 using FaraBank.NETClient.Modules.Auth;
 using FaraBank.NETClient.Modules.BankAccount.Form;
 using FaraBank.NETClient.Pages;
@@ -45,6 +46,7 @@ public static class MauiProgram
 			});
 #pragma warning restore CA1416
 
+		builder.Logging.AddProvider(new DeviceLoggerProvider());
 #if DEBUG
 #pragma warning disable CA1416
 		builder.Logging.AddDebug();
