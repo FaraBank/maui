@@ -80,11 +80,12 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 
 	async Task<T> IAuthContract.Call<T>(Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken) {
 		if (this.StoredToken is null) {
+			await this.RedirectToLoginAsync();
 			throw new InvalidOperationException("User is not authenticated.");
 		}
 
 		if (!await this.TryRefreshAsync(rejectedAccessToken: null, cancellationToken)) {
-			this.DeleteTokens();
+			await this.RedirectToLoginAsync();
 			throw new InvalidOperationException("Authentication token could not be refreshed.");
 		}
 
@@ -93,7 +94,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 			return await action(cancellationToken);
 		} catch (ApiException exception) when (exception.StatusCode == (int)HttpStatusCode.Unauthorized) {
 			if (!await this.TryRefreshAsync(rejectedAccessToken: accessToken, cancellationToken)) {
-				this.DeleteTokens();
+				await this.RedirectToLoginAsync();
 				throw;
 			}
 
@@ -203,6 +204,15 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 		} finally {
 			this.refreshLock.Release();
 		}
+	}
+
+	private async Task RedirectToLoginAsync() {
+		this.DeleteTokens();
+		if (Shell.Current is null) {
+			return;
+		}
+
+		await MainThread.InvokeOnMainThreadAsync(() => Shell.Current.GoToAsync("///auth"));
 	}
 
 	private void DeleteTokens() {

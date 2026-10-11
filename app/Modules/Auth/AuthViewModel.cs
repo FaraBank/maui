@@ -38,6 +38,9 @@ public partial class AuthViewModel : ViewModelBase
 	}
 
 	[RelayCommand]
+	private Task Appearing() => InitializeAsync();
+
+	[RelayCommand]
 	private async Task Login() {
 		await authProvider.LoginAsync();
 		await InitializeAsync();
