@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace FaraBank.NETClient.Modules.Auth;
+namespace FaraBank.NETClient.Modules.Authenticate;
 
 public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthContract, IDisposable
 {
@@ -25,13 +25,13 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 	async Task<AuthStates> IAuthContract.StateAsync(CancellationToken cancellationToken) {
 		var tokensJson = await SecureStorage.Default.GetAsync(nameof(SecureStorageKeys.Tokens));
 		if (string.IsNullOrWhiteSpace(tokensJson)) {
-			ClearCache();
+			ClearTokensCache();
 			return AuthStates.UnauthenticatedInstance;
 		}
 
 		var detailsJson = await SecureStorage.Default.GetAsync(nameof(SecureStorageKeys.Details));
 		if (string.IsNullOrWhiteSpace(detailsJson)) {
-			ClearCache();
+			ClearTokensCache();
 			return AuthStates.UnauthenticatedInstance;
 		}
 
@@ -41,6 +41,11 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 
 		this.StoredToken = JsonSerializer.Deserialize<StoredTokens>(tokensJson, options) ?? throw new InvalidOperationException($"Unable to parse below json as {nameof(StoredToken)} class: \n{tokensJson}");
 		this.UserDetails = JsonSerializer.Deserialize<LoggedInUser>(detailsJson, options) ?? throw new InvalidOperationException($"Unable to parse below json as {nameof(UserDetails)} class: \n{detailsJson}");
+
+		if (IsJwtExpired(this.StoredToken.RefreshTokenExpiration, TimeSpan.Zero)) {
+			ClearTokensCache();
+			return AuthStates.UnauthenticatedInstance;
+		}
 
 		return new AuthStates.Authenticated(StoredToken!, UserDetails!);
 	}
@@ -141,7 +146,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 
 	private static bool IsUrl(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 
-	private void ClearCache() {
+	private void ClearTokensCache() {
 		this.StoredToken = null;
 		this.UserDetails = null;
 	}
@@ -216,7 +221,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 	}
 
 	private void DeleteTokens() {
-		ClearCache();
+		ClearTokensCache();
 		SecureStorage.Default.Remove(nameof(SecureStorageKeys.Tokens));
 		SecureStorage.Default.Remove(nameof(SecureStorageKeys.Details));
 	}
@@ -242,11 +247,15 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 		await Console.Error.WriteLineAsync("--------------------------------Starting authentication...");
 
 		// 3. Open browser and wait for redirect
+#if ANDROID
+		var result = await Platforms.Android.KeycloakAuthenticator.AuthenticateAsync(new Uri(authorizationUrl), cancellationToken);
+#else
 		var result = await WebAuthenticator.Default.AuthenticateAsync(
 			new Uri(authorizationUrl),
 			new Uri(authConfig.PostLoginRedirectUri),
 			cancellationToken: cancellationToken
 			);
+#endif
 
 		// 4. Get authorization code from redirect
 		if (!result.Properties.TryGetValue("code", out var code)) {
@@ -266,7 +275,9 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 				["code"] = code,
 				["redirect_uri"] = authConfig.PostLoginRedirectUri,
 				["code_verifier"] = codeVerifier,
-			}));
+			}),
+			cancellationToken
+		);
 
 		tokenResponse.EnsureSuccessStatusCode();
 

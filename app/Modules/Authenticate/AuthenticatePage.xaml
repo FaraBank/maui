@@ -1,0 +1,19 @@
+﻿<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:authenticate="clr-namespace:FaraBank.NETClient.Modules.Authenticate"
+             x:Class="FaraBank.NETClient.Pages.AuthenticatePage"
+			 x:DataType="authenticate:AuthenticateViewModel"
+			 xmlns:flavor="clr-namespace:Flavor.Maui.Controls;assembly=Flavor.Maui"
+             Title="Login|Register">
+
+	<Grid>
+		<VerticalStackLayout Spacing="5"
+							 HorizontalOptions="Center"
+							 VerticalOptions="Center">
+			<Button Text="Login/Register"
+					Command="{Binding LoginCommand}"
+					HorizontalOptions="Center" />
+		</VerticalStackLayout>
+	</Grid>
+</ContentPage>

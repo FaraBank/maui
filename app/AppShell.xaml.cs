@@ -1,14 +1,24 @@
 ﻿using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
+using FaraBank.NETClient.Modules.Authenticate;
 using Font = Microsoft.Maui.Font;
 
 namespace FaraBank.NETClient;
 
 public partial class AppShell : Shell
 {
-	public AppShell() {
+	private readonly IAuthContract authProvider;
+
+	public AppShell(IAuthContract authProvider) {
+		this.authProvider = authProvider;
 		InitializeComponent();
+		BindingContext = this;
+		_ = InitAsync();
 	}
+
+	public bool Unauthenticated { get; private set; }
+
+	public bool Authenticated { get; private set; }
 
 	public static async Task DisplaySnackbarAsync(string message) {
 		using CancellationTokenSource cancellationTokenSource = new();
@@ -52,5 +62,11 @@ public partial class AppShell : Shell
 	public void SfSegmentedControl_SelectionChanged(object? sender, Syncfusion.Maui.Toolkit.SegmentedControl.SelectionChangedEventArgs e) {
 #pragma warning restore S2325
 		Application.Current!.UserAppTheme = e.NewIndex == 0 ? AppTheme.Light : AppTheme.Dark;
+	}
+
+	private async Task InitAsync() {
+		var state = await authProvider.StateAsync();
+		Authenticated = state is AuthStates.Authenticated;
+		Unauthenticated = state is AuthStates.Unauthenticated;
 	}
 }

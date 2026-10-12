@@ -2,7 +2,7 @@
 using FaraBank.Api.Version1Public;
 using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Core;
-using FaraBank.NETClient.Modules.Auth;
+using FaraBank.NETClient.Modules.Authenticate;
 using FaraBank.NETClient.Modules.BankAccount.Form;
 using FaraBank.NETClient.Pages;
 using Flavor.Maui.Extensions;
@@ -53,8 +53,10 @@ public static class MauiProgram
 		builder.Services.AddLogging(configure => configure.AddDebug());
 #endif
 
-		builder.Services.AddSingleton<AuthViewModel>();
-		builder.Services.AddTransient<AuthPage>();
+		builder.Services.AddSingleton<AppShellViewModel>();
+		builder.Services.AddSingleton<AuthenticateViewModel>();
+		builder.Services.AddTransient<AuthenticatePage>();
+		builder.Services.AddTransient<ProcessingPage>();
 
 		builder.Services.AddTransient<AuthHandler>();
 		builder.Services.AddSingleton<BankAccountFormViewModel>();

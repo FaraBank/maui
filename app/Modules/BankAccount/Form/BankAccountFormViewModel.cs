@@ -2,7 +2,7 @@
 using FaraBank.Api.Version1Public;
 using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Core;
-using FaraBank.NETClient.Modules.Auth;
+using FaraBank.NETClient.Modules.Authenticate;
 using Microsoft.Extensions.Logging;
 
 namespace FaraBank.NETClient.Modules.BankAccount.Form;

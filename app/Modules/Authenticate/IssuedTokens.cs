@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace FaraBank.NETClient.Modules.Auth;
+namespace FaraBank.NETClient.Modules.Authenticate;
 
 public record IssuedTokens(
 	[property: JsonRequired]

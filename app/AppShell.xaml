@@ -5,19 +5,32 @@
     xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.SegmentedControl;assembly=Syncfusion.Maui.Toolkit"
     xmlns:pages="clr-namespace:FaraBank.NETClient.Pages"
     FlyoutBehavior="Flyout"
+    xmlns:app="clr-namespace:FaraBank.NETClient"
+    x:DataType="app:AppShellViewModel"
     Title="FaraBank">
 
     <ShellContent
-        Title="Dashboard"
+		IsVisible="{Binding AuthenticateDiscovering}"
+        Title="Start"
         Icon="{StaticResource IconDashboard}"
-        ContentTemplate="{DataTemplate pages:AuthPage}"
+        ContentTemplate="{DataTemplate pages:ProcessingPage}"
         Route="auth"
         SemanticProperties.Description="Authentication"
         SemanticProperties.Hint="Navigate to Authentication"/>
 
     <ShellContent
-        Title="Dashboard"
+		IsVisible="{Binding Unauthenticated}"
+        Title="Start"
         Icon="{StaticResource IconDashboard}"
+        ContentTemplate="{DataTemplate pages:AuthenticatePage}"
+        Route="auth"
+        SemanticProperties.Description="Authentication"
+        SemanticProperties.Hint="Navigate to Authentication"/>
+
+	<ShellContent
+		IsVisible="{Binding Authenticated}"
+        Title="Bank Account Form"
+        Icon="{StaticResource IconSample}"
         ContentTemplate="{DataTemplate pages:BankAccountFormPage}"
         Route="baf"
         SemanticProperties.Description="Bank Account From"

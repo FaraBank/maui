@@ -1,4 +1,3 @@
-using Foundation;
 using Microsoft.Extensions.Logging;
 
 namespace FaraBank.NETClient.Platforms.iOS;

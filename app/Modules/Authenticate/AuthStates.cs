@@ -1,6 +1,6 @@
 ﻿using FaraBank.Api.Version1Public;
 
-namespace FaraBank.NETClient.Modules.Auth;
+namespace FaraBank.NETClient.Modules.Authenticate;
 
 public abstract record AuthStates
 {

@@ -1,4 +1,4 @@
-namespace FaraBank.NETClient.Modules.Auth;
+namespace FaraBank.NETClient.Modules.Authenticate;
 
 public interface IAuthContract
 {

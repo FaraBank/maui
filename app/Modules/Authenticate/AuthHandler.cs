@@ -1,7 +1,7 @@
 ﻿using FaraBank.NETClient.Core;
 using System.Text.Json;
 
-namespace FaraBank.NETClient.Modules.Auth;
+namespace FaraBank.NETClient.Modules.Authenticate;
 
 public class AuthHandler : DelegatingHandler
 {

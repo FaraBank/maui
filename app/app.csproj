@@ -86,6 +86,7 @@
 		<PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
 		<PackageReference Include="Microsoft.Maui.Controls" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+		<PackageReference Include="NodaTime" />
 	</ItemGroup>
 
 
@@ -133,6 +134,19 @@
 	</ItemGroup>
 	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0-maccatalyst'">
 	  <PackageReference Include="Flavor.Maui" />
+	</ItemGroup>
+	<ItemGroup>
+	  <Compile Update="Modules\Authenticate\AuthenticatePage.xaml.cs">
+	    <DependentUpon>AuthenticatePage.xaml</DependentUpon>
+	  </Compile>
+	  <Compile Update="Pages\ProcessingPage.xaml.cs">
+	    <DependentUpon>ProcessingPage.xaml</DependentUpon>
+	  </Compile>
+	</ItemGroup>
+	<ItemGroup>
+	  <MauiXaml Update="Pages\ProcessingPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	</ItemGroup>
 	<PropertyGroup>
 		<OpenApiUrl>http://localhost:10010/swagger/Version1Public/swagger.json</OpenApiUrl>

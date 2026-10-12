@@ -2,13 +2,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FaraBank.NETClient.Core;
 
-namespace FaraBank.NETClient.Modules.Auth;
+namespace FaraBank.NETClient.Modules.Authenticate;
 
-public partial class AuthViewModel : ViewModelBase
+public partial class AuthenticateViewModel : ViewModelBase
 {
 	private readonly IAuthContract authProvider;
 
-	public AuthViewModel(IAuthContract authProvider) {
+	public AuthenticateViewModel(IAuthContract authProvider) {
 		this.authProvider = authProvider;
 		_ = InitializeAsync();
 	}
@@ -52,8 +52,13 @@ public partial class AuthViewModel : ViewModelBase
 		await InitializeAsync();
 	}
 
-	[RelayCommand]
-	private async Task Dashboard() {
-		await Shell.Current.GoToAsync("///baf");
+	partial void OnStateChanged(AuthStates? value) {
+		if (value is not AuthStates.Authenticated || Shell.Current is null) {
+			return;
+		}
+
+		MainThread.BeginInvokeOnMainThread(async () => {
+			await Shell.Current.GoToAsync("///baf");
+		});
 	}
 }
