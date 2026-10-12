@@ -1,0 +1,13 @@
+﻿<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:FaraBank.NETClient.Modules.Dashboard"
+             x:Class="FaraBank.NETClient.Pages.DashboardPage"
+			 x:DataType="vm:DashboardViewModel"
+			 xmlns:flavor="clr-namespace:Flavor.Maui.Controls;assembly=Flavor.Maui"
+             Title="Dashboard">
+
+	<VerticalStackLayout VerticalOptions="Center">
+		<Label Text="This is dashboard"/>
+	</VerticalStackLayout>
+</ContentPage>

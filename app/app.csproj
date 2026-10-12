@@ -139,11 +139,17 @@
 	  <Compile Update="Modules\Authenticate\AuthenticatePage.xaml.cs">
 	    <DependentUpon>AuthenticatePage.xaml</DependentUpon>
 	  </Compile>
+	  <Compile Update="Modules\Dashboard\DashboardPage.xaml.cs">
+	    <DependentUpon>DashboardPage.xaml</DependentUpon>
+	  </Compile>
 	  <Compile Update="Pages\ProcessingPage.xaml.cs">
 	    <DependentUpon>ProcessingPage.xaml</DependentUpon>
 	  </Compile>
 	</ItemGroup>
 	<ItemGroup>
+	  <MauiXaml Update="Modules\Dashboard\DashboardPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Pages\ProcessingPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

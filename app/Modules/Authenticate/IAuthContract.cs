@@ -2,6 +2,8 @@ namespace FaraBank.NETClient.Modules.Authenticate;
 
 public interface IAuthContract
 {
+	event EventHandler? SessionChanged;
+
 	Task<AuthStates> StateAsync(CancellationToken cancellationToken = default);
 
 	Task LogoutAsync(CancellationToken cancellationToken = default);

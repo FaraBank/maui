@@ -1,24 +1,23 @@
 ﻿using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
-using FaraBank.NETClient.Modules.Authenticate;
+using System.ComponentModel;
 using Font = Microsoft.Maui.Font;
 
 namespace FaraBank.NETClient;
 
 public partial class AppShell : Shell
 {
-	private readonly IAuthContract authProvider;
+	private readonly AppShellViewModel viewModel;
+	private readonly object navigationLock = new();
+	private Task navigation = Task.CompletedTask;
+	private int started;
 
-	public AppShell(IAuthContract authProvider) {
-		this.authProvider = authProvider;
+	public AppShell(AppShellViewModel viewModel) {
+		this.viewModel = viewModel;
 		InitializeComponent();
-		BindingContext = this;
-		_ = InitAsync();
+		viewModel.PropertyChanged += OnViewModelPropertyChanged;
+		Loaded += OnLoaded;
 	}
-
-	public bool Unauthenticated { get; private set; }
-
-	public bool Authenticated { get; private set; }
 
 	public static async Task DisplaySnackbarAsync(string message) {
 		using CancellationTokenSource cancellationTokenSource = new();
@@ -64,9 +63,65 @@ public partial class AppShell : Shell
 		Application.Current!.UserAppTheme = e.NewIndex == 0 ? AppTheme.Light : AppTheme.Dark;
 	}
 
-	private async Task InitAsync() {
-		var state = await authProvider.StateAsync();
-		Authenticated = state is AuthStates.Authenticated;
-		Unauthenticated = state is AuthStates.Unauthenticated;
+	private void OnLoaded(object? sender, EventArgs e) {
+		if (Interlocked.Exchange(ref started, 1) != 0) {
+			return;
+		}
+
+		_ = viewModel.RefreshAsync();
+	}
+
+	private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e) {
+		if (e.PropertyName != nameof(AppShellViewModel.State)) {
+			return;
+		}
+
+		lock (navigationLock) {
+			navigation = NavigateToCurrentStateAsync(navigation);
+		}
+	}
+
+	private async Task NavigateToCurrentStateAsync(Task previous) {
+		try {
+			await previous;
+		} catch (Exception exception) {
+			Console.WriteLine(exception);
+		}
+
+		try {
+			await MainThread.InvokeOnMainThreadAsync(ShowForStateAsync);
+		} catch (Exception exception) {
+			Console.WriteLine(exception);
+		}
+	}
+
+	// Show the destination before hiding the active item. Hiding the active ShellContent throws.
+	private async Task ShowForStateAsync() {
+		if (viewModel.AuthenticateDiscovering) {
+			return;
+		}
+
+		if (viewModel.Authenticated) {
+			if (DashboardContent.IsVisible && !ProcessingContent.IsVisible && !AuthenticateContent.IsVisible) {
+				return;
+			}
+
+			DashboardContent.IsVisible = true;
+			await GoToAsync("///baf");
+			ProcessingContent.IsVisible = false;
+			AuthenticateContent.IsVisible = false;
+			return;
+		}
+
+		if (viewModel.Unauthenticated) {
+			if (AuthenticateContent.IsVisible && !ProcessingContent.IsVisible && !DashboardContent.IsVisible) {
+				return;
+			}
+
+			AuthenticateContent.IsVisible = true;
+			await GoToAsync("///auth");
+			ProcessingContent.IsVisible = false;
+			DashboardContent.IsVisible = false;
+		}
 	}
 }

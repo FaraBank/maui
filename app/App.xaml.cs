@@ -1,6 +1,4 @@
-﻿using FaraBank.NETClient.Modules.Authenticate;
-
-namespace FaraBank.NETClient;
+﻿namespace FaraBank.NETClient;
 
 public partial class App : Application
 {
@@ -9,7 +7,7 @@ public partial class App : Application
 	}
 
 	protected override Window CreateWindow(IActivationState? activationState) {
-		var authProvider = activationState!.Context.Services.GetRequiredService<IAuthContract>();
-		return new Window(new AppShell(authProvider));
+		var viewModel = activationState!.Context.Services.GetRequiredService<AppShellViewModel>();
+		return new Window(new AppShell(viewModel));
 	}
 }

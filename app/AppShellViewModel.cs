@@ -10,7 +10,7 @@ public partial class AppShellViewModel : ViewModelBase
 
 	public AppShellViewModel(IAuthContract authProvider) {
 		this.authProvider = authProvider;
-		_ = InitializeAsync();
+		authProvider.SessionChanged += (_, _) => _ = RefreshAsync();
 	}
 
 	[ObservableProperty]
@@ -25,7 +25,7 @@ public partial class AppShellViewModel : ViewModelBase
 
 	public bool Authenticated => State is AuthStates.Authenticated;
 
-	private async Task InitializeAsync() {
+	public async Task RefreshAsync() {
 		State = await authProvider.StateAsync();
 	}
 }

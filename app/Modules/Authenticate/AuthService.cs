@@ -18,6 +18,8 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 
 	private bool disposed;
 
+	public event EventHandler? SessionChanged;
+
 	public StoredTokens? StoredToken { get; private set; }
 
 	public LoggedInUser? UserDetails { get; private set; }
@@ -54,12 +56,14 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 		var tokensJson = await SecureStorage.Default.GetAsync(nameof(SecureStorageKeys.Tokens));
 		if (string.IsNullOrWhiteSpace(tokensJson)) {
 			this.DeleteTokens();
+			this.NotifySessionChanged();
 			return;
 		}
 
 		var authTokens = JsonSerializer.Deserialize<StoredTokens>(tokensJson);
 		if (authTokens == null) {
 			this.DeleteTokens();
+			this.NotifySessionChanged();
 			return;
 		}
 
@@ -73,6 +77,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 
 		// Logout completed
 		this.DeleteTokens();
+		this.NotifySessionChanged();
 	}
 
 	async Task IAuthContract.LoginAsync(CancellationToken cancellationToken) {
@@ -211,13 +216,10 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 		}
 	}
 
-	private async Task RedirectToLoginAsync() {
+	private Task RedirectToLoginAsync() {
 		this.DeleteTokens();
-		if (Shell.Current is null) {
-			return;
-		}
-
-		await MainThread.InvokeOnMainThreadAsync(() => Shell.Current.GoToAsync("///auth"));
+		this.NotifySessionChanged();
+		return Task.CompletedTask;
 	}
 
 	private void DeleteTokens() {
@@ -244,18 +246,12 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 			$"&code_challenge={Uri.EscapeDataString(codeChallenge)}" +
 			"&code_challenge_method=S256";
 
-		await Console.Error.WriteLineAsync("--------------------------------Starting authentication...");
-
 		// 3. Open browser and wait for redirect
-#if ANDROID
-		var result = await Platforms.Android.KeycloakAuthenticator.AuthenticateAsync(new Uri(authorizationUrl), cancellationToken);
-#else
 		var result = await WebAuthenticator.Default.AuthenticateAsync(
 			new Uri(authorizationUrl),
 			new Uri(authConfig.PostLoginRedirectUri),
 			cancellationToken: cancellationToken
-			);
-#endif
+		);
 
 		// 4. Get authorization code from redirect
 		if (!result.Properties.TryGetValue("code", out var code)) {
@@ -294,5 +290,8 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 		var userDetails = await client.ProfileAsync(apiConfig.ClientID, cancellationToken);
 		var userJson = System.Text.Json.JsonSerializer.Serialize(userDetails);
 		await SecureStorage.Default.SetAsync(nameof(SecureStorageKeys.Details), userJson);
+		this.NotifySessionChanged();
 	}
+
+	private void NotifySessionChanged() => SessionChanged?.Invoke(this, EventArgs.Empty);
 }

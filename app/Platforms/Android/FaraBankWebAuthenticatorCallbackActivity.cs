@@ -10,12 +10,11 @@ namespace FaraBank.NETClient.Platforms.Android;
 public class FaraBankWebAuthenticatorCallbackActivity : WebAuthenticatorCallbackActivity
 {
 	protected override void OnCreate(Bundle? savedInstanceState) {
-		var callbackUri = Intent?.DataString;
-		if (callbackUri is not null && KeycloakAuthenticator.TryComplete(callbackUri)) {
-			Finish();
-			return;
-		}
-
 		base.OnCreate(savedInstanceState);
+
+		var callbackUri = Intent?.DataString;
+		if (callbackUri is not null) {
+			KeycloakAuthenticator.TryComplete(callbackUri);
+		}
 	}
 }

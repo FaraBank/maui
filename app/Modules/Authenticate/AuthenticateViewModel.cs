@@ -45,20 +45,4 @@ public partial class AuthenticateViewModel : ViewModelBase
 		await authProvider.LoginAsync();
 		await InitializeAsync();
 	}
-
-	[RelayCommand]
-	private async Task Logout() {
-		await authProvider.LogoutAsync();
-		await InitializeAsync();
-	}
-
-	partial void OnStateChanged(AuthStates? value) {
-		if (value is not AuthStates.Authenticated || Shell.Current is null) {
-			return;
-		}
-
-		MainThread.BeginInvokeOnMainThread(async () => {
-			await Shell.Current.GoToAsync("///baf");
-		});
-	}
 }
