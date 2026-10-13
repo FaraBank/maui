@@ -1,62 +1,76 @@
-<ContentPage 
-		xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-		xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-		x:Class="FaraBank.NETClient.Pages.BankAccountFormPage"
-        xmlns:viewModels="clr-namespace:FaraBank.NETClient.Modules.BankAccount.Form"
-		xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-		x:DataType="viewModels:BankAccountFormViewModel"
-		Title="{Binding Title}">
-	<VerticalStackLayout Padding="5" Spacing="10" Margin="5">
-		<VerticalStackLayout Spacing="2">
-			<Label Text="Bank Enterprise" />
-			<Grid>
-				<Entry x:Name="BankEnterpriseEntry"
-					   Placeholder="Select a bank *"
-					   Text="{Binding BankEnterpriseName, Mode=OneWay}"
-					   IsReadOnly="True"
-					   InputTransparent="True"
-					   HandlerChanged="OnBankEnterpriseEntryHandlerChanged" />
-				<Image Source="{Binding BankEnterpriseLogo}"
-					   IsVisible="{Binding BankEnterpriseLogo, Converter={toolkit:IsStringNotNullOrWhiteSpaceConverter}}"
-					   HeightRequest="28"
-					   WidthRequest="28"
-					   Margin="8,0,0,0"
-					   Aspect="AspectFit"
-					   HorizontalOptions="Start"
-					   VerticalOptions="Center"
-					   InputTransparent="True" />
-				<BoxView BackgroundColor="Transparent">
-					<BoxView.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding OpenBankEnterprisesCommand}" />
-					</BoxView.GestureRecognizers>
-				</BoxView>
-			</Grid>
-		</VerticalStackLayout>
-		<VerticalStackLayout Spacing="2">
-			<Label Text="Name" />
-			<Entry Placeholder="Account name (optional)" Text="{Binding Name}" />
-		</VerticalStackLayout>
-		<VerticalStackLayout Spacing="2">
-			<Label Text="Number" />
-			<Entry Placeholder="Account number (optional)" Text="{Binding Number}" />
-		</VerticalStackLayout>
-		<VerticalStackLayout Spacing="2">
-			<Label Text="IBAN" />
-			<Entry x:Name="IbanEntry" Placeholder="Account IBAN *" Text="{Binding IBAN}" Unfocused="OnIbanUnfocused" />
-			<Label x:Name="IbanError" TextColor="Red" IsVisible="False" FontSize="8" />
-		</VerticalStackLayout>
-		<VerticalStackLayout Spacing="2">
-			<Label Text="Currency" />
-			<Entry Placeholder="Account Currency *" Text="{Binding Currency}" />
-		</VerticalStackLayout>
-		<VerticalStackLayout Spacing="2">
-			<Label Text="Balance" />
-			<Entry Placeholder="Account balance *" Text="{Binding Balance}" Keyboard="Numeric" />
-		</VerticalStackLayout>
-		<VerticalStackLayout Spacing="2">
-			<Label Text="Holder" />
-			<Entry Placeholder="Account holder name (optional)" Text="{Binding Holder}" />
-		</VerticalStackLayout>
+<ContentPage
+	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+	x:Class="FaraBank.NETClient.Pages.BankAccountFormPage"
+	xmlns:viewModels="clr-namespace:FaraBank.NETClient.Modules.BankAccount.Form"
+	xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+	x:DataType="viewModels:BankAccountFormViewModel"
+	xmlns:inputLayout="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
+	xmlns:expander="clr-namespace:Syncfusion.Maui.Toolkit.Expander;assembly=Syncfusion.Maui.Toolkit"
+	Title="{Binding Title}">
+	<ScrollView>
+		<VerticalStackLayout Padding="5" Spacing="10" Margin="5">
+			<inputLayout:SfTextInputLayout Hint="Bank *"
+			                               ContainerType="Outlined"
+			                               OutlineCornerRadius="8"
+			                               ShowLeadingView="{Binding BankEnterpriseLogo, Converter={toolkit:IsStringNotNullOrWhiteSpaceConverter}}">
+				<inputLayout:SfTextInputLayout.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding OpenBankEnterprisesCommand}" />
+				</inputLayout:SfTextInputLayout.GestureRecognizers>
+				<inputLayout:SfTextInputLayout.LeadingView>
+					<Image Source="{Binding BankEnterpriseLogo}"
+					       HeightRequest="24"
+					       WidthRequest="24"
+					       Aspect="AspectFit"
+					       InputTransparent="True" />
+				</inputLayout:SfTextInputLayout.LeadingView>
+				<Entry Text="{Binding BankEnterpriseName, Mode=OneWay}"
+				       IsReadOnly="True"
+				       InputTransparent="True" />
+			</inputLayout:SfTextInputLayout>
+		<inputLayout:SfTextInputLayout x:Name="IbanLayout"
+			                               Hint="IBAN *"
+			                               ContainerType="Outlined"
+			                               OutlineCornerRadius="8">
+				<Entry x:Name="IbanEntry" Text="{Binding IbanValue}" Unfocused="OnIbanUnfocused" />
+			</inputLayout:SfTextInputLayout>
+			<inputLayout:SfTextInputLayout Hint="Currency *" ContainerType="Outlined" OutlineCornerRadius="8">
+				<Picker ItemsSource="{Binding Currencies}" SelectedItem="{Binding CurrencyValue}" />
+			</inputLayout:SfTextInputLayout>
+		<expander:SfExpander IsExpanded="False" HeaderIconPosition="End">
+			<expander:SfExpander.Header>
+				<Label Text="Optional details" Margin="10" VerticalOptions="Center" />
+			</expander:SfExpander.Header>
+			<expander:SfExpander.Content>
+				<VerticalStackLayout Spacing="10" Padding="5">
+					<inputLayout:SfTextInputLayout Hint="Name" ContainerType="Outlined" OutlineCornerRadius="8">
+						<Entry Text="{Binding NameValue}" />
+					</inputLayout:SfTextInputLayout>
+					<inputLayout:SfTextInputLayout Hint="Number" ContainerType="Outlined" OutlineCornerRadius="8">
+						<Entry Text="{Binding NumberValue}" />
+					</inputLayout:SfTextInputLayout>
+					<inputLayout:SfTextInputLayout Hint="Holder" ContainerType="Outlined" OutlineCornerRadius="8">
+						<Entry Text="{Binding HolderValue}" />
+					</inputLayout:SfTextInputLayout>
+					<inputLayout:SfTextInputLayout Hint="Balance"
+					                               ContainerType="Outlined"
+					                               OutlineCornerRadius="8"
+					                               ShowLeadingView="{Binding CurrencySymbol, Converter={toolkit:IsStringNotNullOrWhiteSpaceConverter}}">
+						<inputLayout:SfTextInputLayout.LeadingView>
+							<Label Text="{Binding CurrencySymbol}"
+							       HorizontalOptions="Start"
+							       VerticalOptions="Center"
+							       WidthRequest="10" />
+						</inputLayout:SfTextInputLayout.LeadingView>
+						<Entry Text="{Binding BalanceValue}"
+						       Keyboard="Numeric"
+						       HandlerChanged="OnBalanceEntryHandlerChanged"
+						       TextChanged="OnBalanceTextChanged" />
+					</inputLayout:SfTextInputLayout>
+				</VerticalStackLayout>
+			</expander:SfExpander.Content>
+		</expander:SfExpander>
 		<Button Text="Submit" Command="{Binding SubmitFormCommand}" />
-	</VerticalStackLayout>
+		</VerticalStackLayout>
+	</ScrollView>
 </ContentPage>

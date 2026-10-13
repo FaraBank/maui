@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Maui;
+using DrawnUi.Draw;
 using FaraBank.Api.Version1Public;
 using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Core;
@@ -20,6 +21,7 @@ public static class MauiProgram
 		builder
 			.UseMauiApp<App>()
 			.UseMauiCommunityToolkit()
+			.UseDrawnUi()
 			.ConfigureSyncfusionToolkit()
 			.ConfigureMauiHandlers(handlers => {
 #if WINDOWS

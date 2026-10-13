@@ -1,31 +1,15 @@
 using FaraBank.NETClient.Modules.BankAccount.Form;
-using System.ComponentModel;
 using System.Text.RegularExpressions;
 
 namespace FaraBank.NETClient.Pages;
 
 public partial class BankAccountFormPage : ContentPage
 {
+	private bool balanceFormatting;
+
 	public BankAccountFormPage(BankAccountFormViewModel viewModel) {
 		InitializeComponent();
 		BindingContext = viewModel;
-	}
-
-	protected override void OnAppearing() {
-		base.OnAppearing();
-		if (BindingContext is BankAccountFormViewModel viewModel) {
-			viewModel.PropertyChanged += OnViewModelPropertyChanged;
-		}
-
-		ApplyLogoInset();
-	}
-
-	protected override void OnDisappearing() {
-		if (BindingContext is BankAccountFormViewModel viewModel) {
-			viewModel.PropertyChanged -= OnViewModelPropertyChanged;
-		}
-
-		base.OnDisappearing();
 	}
 
 	[GeneratedRegex(@"[\s\-\._\:\,]+")]
@@ -40,41 +24,41 @@ public partial class BankAccountFormPage : ContentPage
 		}
 
 		value = IbanExtraCharsRegex().Replace(value, string.Empty);
-		return IbanRegex().IsMatch(value) ? null : "IBAN is not well formatted (2 letter country code+24 letter number with optional separators)";
+		return IbanRegex().IsMatch(value) ? null : "two letter & 24 digits";
 	}
 
-	private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e) {
-		if (e.PropertyName == nameof(BankAccountFormViewModel.BankEnterpriseLogo)) {
-			ApplyLogoInset();
-		}
-	}
-
-	private void OnBankEnterpriseEntryHandlerChanged(object? sender, EventArgs e) => ApplyLogoInset();
-
-	private void ApplyLogoInset() {
-		if (BankEnterpriseEntry.Handler?.PlatformView is null) {
+	private void OnBalanceTextChanged(object? sender, TextChangedEventArgs e) {
+		if (balanceFormatting || sender is not Entry entry) {
 			return;
 		}
 
-		var hasLogo = BindingContext is BankAccountFormViewModel viewModel && !string.IsNullOrWhiteSpace(viewModel.BankEnterpriseLogo);
-		const int inset = 40;
+		if (BalanceGrouping.Format(e.NewTextValue ?? string.Empty) == (e.NewTextValue ?? string.Empty)) {
+			return;
+		}
 
-#if IOS || MACCATALYST
-		if (BankEnterpriseEntry.Handler.PlatformView is UIKit.UITextField field) {
-			field.LeftView = hasLogo ? new UIKit.UIView(new CoreGraphics.CGRect(0, 0, inset, 1)) : null;
-			field.LeftViewMode = hasLogo ? UIKit.UITextFieldViewMode.Always : UIKit.UITextFieldViewMode.Never;
-		}
-#elif ANDROID
-		if (BankEnterpriseEntry.Handler.PlatformView is Android.Widget.EditText edit) {
-			var horizontal = hasLogo ? (int)(inset * DeviceDisplay.MainDisplayInfo.Density) : 0;
-			edit.SetPadding(horizontal, edit.PaddingTop, edit.PaddingRight, edit.PaddingBottom);
-		}
-#endif
+		Dispatcher.Dispatch(() => {
+			if (balanceFormatting) {
+				return;
+			}
+
+			var current = entry.Text ?? string.Empty;
+			var formatted = BalanceGrouping.Format(current);
+			if (formatted == current) {
+				return;
+			}
+
+			var cursor = BalanceGrouping.Cursor(e.OldTextValue, current, formatted, entry.CursorPosition);
+			balanceFormatting = true;
+			entry.Text = formatted;
+			entry.CursorPosition = cursor;
+			entry.SelectionLength = 0;
+			balanceFormatting = false;
+		});
 	}
 
 	private void OnIbanUnfocused(object? sender, FocusEventArgs e) {
 		var error = ValidateIban(IbanEntry.Text ?? string.Empty);
-		IbanError.Text = error ?? string.Empty;
-		IbanError.IsVisible = error is not null;
+		IbanLayout.HasError = error is not null;
+		IbanLayout.ErrorText = error ?? string.Empty;
 	}
 }

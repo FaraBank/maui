@@ -30,22 +30,34 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	public string Title => GlobalID.HasValue ? "Updating..." : "Creating";
 
 	[ObservableProperty]
-	public partial string Name { get; set; } = string.Empty;
+	public partial string NameValue { get; set; } = string.Empty;
 
 	[ObservableProperty]
-	public partial string Number { get; set; } = string.Empty;
+	public partial string NumberValue { get; set; } = string.Empty;
 
 	[ObservableProperty]
-	public partial string IBAN { get; set; } = string.Empty;
+	public partial string IbanValue { get; set; } = string.Empty;
 
 	[ObservableProperty]
-	public partial string Currency { get; set; } = string.Empty;
+	[NotifyPropertyChangedFor(nameof(CurrencySymbol))]
+	public partial string CurrencyValue { get; set; } = string.Empty;
+
+	public string CurrencySymbol => CurrencyValue switch {
+		"USD" => "$",
+		"EUR" => "€",
+		"GBP" => "£",
+		"IRR" => "﷼",
+		_ => string.Empty,
+	};
 
 	[ObservableProperty]
-	public partial string Balance { get; set; } = string.Empty;
+	public partial string BalanceValue { get; set; } = string.Empty;
 
 	[ObservableProperty]
-	public partial string Holder { get; set; } = string.Empty;
+	public partial string HolderValue { get; set; } = string.Empty;
+
+	[ObservableProperty]
+	public partial IEnumerable<string> Currencies { get; set; } = [nameof(Currency.IRR), nameof(Currency.EUR), nameof(Currency.USD), nameof(Currency.GBP)];
 
 	[ObservableProperty]
 	public partial IEnumerable<BankEnterprisePublicPortable> BankEnterprises { get; set; } = [];
@@ -63,8 +75,8 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	public partial string BankEnterprisesQuery { get; set; } = string.Empty;
 
 	public IEnumerable<BankEnterprisePublicPortable> FilteredBankEnterprises => string.IsNullOrWhiteSpace(BankEnterprisesQuery)
-			? BankEnterprises
-			: BankEnterprises.Where(enterprise => enterprise.Name.Contains(BankEnterprisesQuery, StringComparison.OrdinalIgnoreCase));
+		? BankEnterprises
+		: BankEnterprises.Where(enterprise => enterprise.Name.Contains(BankEnterprisesQuery, StringComparison.OrdinalIgnoreCase));
 
 	public async Task SelectBankEnterprise(BankEnterprisePublicPortable enterprise) {
 		BankEnterprise = enterprise;
