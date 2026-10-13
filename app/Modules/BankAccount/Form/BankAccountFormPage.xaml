@@ -64,7 +64,6 @@
 						</inputLayout:SfTextInputLayout.LeadingView>
 						<Entry Text="{Binding BalanceValue}"
 						       Keyboard="Numeric"
-						       HandlerChanged="OnBalanceEntryHandlerChanged"
 						       TextChanged="OnBalanceTextChanged" />
 					</inputLayout:SfTextInputLayout>
 				</VerticalStackLayout>
