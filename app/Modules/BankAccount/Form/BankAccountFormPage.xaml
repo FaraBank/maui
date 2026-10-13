@@ -3,19 +3,60 @@
 		xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 		x:Class="FaraBank.NETClient.Pages.BankAccountFormPage"
         xmlns:viewModels="clr-namespace:FaraBank.NETClient.Modules.BankAccount.Form"
+		xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
 		x:DataType="viewModels:BankAccountFormViewModel"
-		xmlns:flavor="clr-namespace:Flavor.Maui.Controls;assembly=Flavor.Maui"
 		Title="{Binding Title}">
-	<VerticalStackLayout Padding="5" Spacing="5">
-		<Picker Title="Bank Enterprise"
-			ItemsSource="{Binding BankEnterprises}"
-			ItemDisplayBinding="{Binding Name}"
-			SelectedItem="{Binding BankEnterprise}" />
-		<flavor:FlavorTextField Label="Name" Placeholder="Account name (optional)" Text="{Binding Name}" />
-		<flavor:FlavorTextField Label="Number" Placeholder="Account number (optional)" Text="{Binding Number}" />
-		<flavor:FlavorTextField Label="IBAN" Placeholder="Account IBAN *" Text="{Binding IBAN}" />
-		<flavor:FlavorTextField Label="Currency" Placeholder="Account currecy *" Text="{Binding Currency}" />
-		<flavor:FlavorTextField Label="Balance" Placeholder="Account balance *" Text="{Binding Balance}" />
-		<flavor:FlavorTextField Label="Holder" Placeholder="Account holder name (optional)" Text="{Binding Holder}" />
+	<VerticalStackLayout Padding="5" Spacing="10" Margin="5">
+		<VerticalStackLayout Spacing="2">
+			<Label Text="Bank Enterprise" />
+			<Grid>
+				<Entry x:Name="BankEnterpriseEntry"
+					   Placeholder="Select a bank *"
+					   Text="{Binding BankEnterpriseName, Mode=OneWay}"
+					   IsReadOnly="True"
+					   InputTransparent="True"
+					   HandlerChanged="OnBankEnterpriseEntryHandlerChanged" />
+				<Image Source="{Binding BankEnterpriseLogo}"
+					   IsVisible="{Binding BankEnterpriseLogo, Converter={toolkit:IsStringNotNullOrWhiteSpaceConverter}}"
+					   HeightRequest="28"
+					   WidthRequest="28"
+					   Margin="8,0,0,0"
+					   Aspect="AspectFit"
+					   HorizontalOptions="Start"
+					   VerticalOptions="Center"
+					   InputTransparent="True" />
+				<BoxView BackgroundColor="Transparent">
+					<BoxView.GestureRecognizers>
+						<TapGestureRecognizer Command="{Binding OpenBankEnterprisesCommand}" />
+					</BoxView.GestureRecognizers>
+				</BoxView>
+			</Grid>
+		</VerticalStackLayout>
+		<VerticalStackLayout Spacing="2">
+			<Label Text="Name" />
+			<Entry Placeholder="Account name (optional)" Text="{Binding Name}" />
+		</VerticalStackLayout>
+		<VerticalStackLayout Spacing="2">
+			<Label Text="Number" />
+			<Entry Placeholder="Account number (optional)" Text="{Binding Number}" />
+		</VerticalStackLayout>
+		<VerticalStackLayout Spacing="2">
+			<Label Text="IBAN" />
+			<Entry x:Name="IbanEntry" Placeholder="Account IBAN *" Text="{Binding IBAN}" Unfocused="OnIbanUnfocused" />
+			<Label x:Name="IbanError" TextColor="Red" IsVisible="False" FontSize="8" />
+		</VerticalStackLayout>
+		<VerticalStackLayout Spacing="2">
+			<Label Text="Currency" />
+			<Entry Placeholder="Account Currency *" Text="{Binding Currency}" />
+		</VerticalStackLayout>
+		<VerticalStackLayout Spacing="2">
+			<Label Text="Balance" />
+			<Entry Placeholder="Account balance *" Text="{Binding Balance}" Keyboard="Numeric" />
+		</VerticalStackLayout>
+		<VerticalStackLayout Spacing="2">
+			<Label Text="Holder" />
+			<Entry Placeholder="Account holder name (optional)" Text="{Binding Holder}" />
+		</VerticalStackLayout>
+		<Button Text="Submit" Command="{Binding SubmitFormCommand}" />
 	</VerticalStackLayout>
 </ContentPage>

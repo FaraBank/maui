@@ -1,0 +1,43 @@
+<ContentPage
+		xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+		x:Class="FaraBank.NETClient.Pages.BankEnterprisePickerPage"
+		xmlns:viewModels="clr-namespace:FaraBank.NETClient.Modules.BankAccount.Form"
+		xmlns:api="clr-namespace:FaraBank.Api.Version1Public"
+		xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+		x:DataType="viewModels:BankAccountFormViewModel"
+		Shell.PresentationMode="ModalAnimated"
+		Shell.FlyoutBehavior="Disabled"
+		Shell.NavBarIsVisible="True"
+		Title="Bank Enterprise">
+	<ContentPage.ToolbarItems>
+		<ToolbarItem Text="Close" Command="{Binding CloseBankEnterprisesCommand}" />
+	</ContentPage.ToolbarItems>
+	<Grid RowDefinitions="Auto,*">
+		<SearchBar Placeholder="Search bank"
+				   Text="{Binding BankEnterprisesQuery, Mode=TwoWay}" />
+		<CollectionView Grid.Row="1"
+						ItemsSource="{Binding FilteredBankEnterprises}"
+						SelectedItem="{Binding BankEnterprise}"
+						SelectionMode="Single">
+			<CollectionView.ItemTemplate>
+				<DataTemplate x:DataType="api:BankEnterprisePublicPortable">
+					<Grid Padding="12,0" MinimumHeightRequest="44" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+						<Image Grid.Column="0"
+							   Source="{Binding Logo}"
+							   IsVisible="{Binding Logo, Converter={toolkit:IsStringNotNullOrWhiteSpaceConverter}}"
+							   HeightRequest="32"
+							   WidthRequest="32"
+							   Aspect="AspectFit"
+							   VerticalOptions="Center"
+							   InputTransparent="True" />
+						<Label Grid.Column="1" Text="{Binding Name}" VerticalOptions="Center" />
+						<Grid.GestureRecognizers>
+							<TapGestureRecognizer Tapped="OnEnterpriseTapped" CommandParameter="{Binding .}" />
+						</Grid.GestureRecognizers>
+					</Grid>
+				</DataTemplate>
+			</CollectionView.ItemTemplate>
+		</CollectionView>
+	</Grid>
+</ContentPage>

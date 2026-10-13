@@ -4,10 +4,10 @@
              xmlns:vm="clr-namespace:FaraBank.NETClient.Modules.Dashboard"
              x:Class="FaraBank.NETClient.Pages.DashboardPage"
 			 x:DataType="vm:DashboardViewModel"
-			 xmlns:flavor="clr-namespace:Flavor.Maui.Controls;assembly=Flavor.Maui"
              Title="Dashboard">
 
-	<VerticalStackLayout VerticalOptions="Center">
-		<Label Text="This is dashboard"/>
+	<VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center">
+		<Label Text="This is dashboard" HorizontalTextAlignment="Center" Margin="5"/>
+		<Button Text="Add Bank Account" Command="{Binding OpenBankAccountFormCommand}"/>
 	</VerticalStackLayout>
 </ContentPage>

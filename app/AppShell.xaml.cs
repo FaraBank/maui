@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
+using FaraBank.NETClient.Pages;
 using System.ComponentModel;
 using Font = Microsoft.Maui.Font;
 
@@ -17,6 +18,8 @@ public partial class AppShell : Shell
 		InitializeComponent();
 		viewModel.PropertyChanged += OnViewModelPropertyChanged;
 		Loaded += OnLoaded;
+		Routing.RegisterRoute("BankAccountForm", typeof(BankAccountFormPage));
+		Routing.RegisterRoute("BankEnterprisePicker", typeof(BankEnterprisePickerPage));
 	}
 
 	public static async Task DisplaySnackbarAsync(string message) {

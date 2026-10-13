@@ -126,15 +126,6 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 	</ItemGroup>
-	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
-	  <PackageReference Include="Flavor.Maui" />
-	</ItemGroup>
-	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0-ios'">
-	  <PackageReference Include="Flavor.Maui" />
-	</ItemGroup>
-	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0-maccatalyst'">
-	  <PackageReference Include="Flavor.Maui" />
-	</ItemGroup>
 	<ItemGroup>
 	  <Compile Update="Modules\Authenticate\AuthenticatePage.xaml.cs">
 	    <DependentUpon>AuthenticatePage.xaml</DependentUpon>

@@ -6,7 +6,6 @@ using FaraBank.NETClient.Modules.Authenticate;
 using FaraBank.NETClient.Modules.BankAccount.Form;
 using FaraBank.NETClient.Modules.Dashboard;
 using FaraBank.NETClient.Pages;
-using Flavor.Maui.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Syncfusion.Maui.Toolkit.Hosting;
@@ -20,7 +19,6 @@ public static class MauiProgram
 		var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()
-			.UseFlavor()
 			.UseMauiCommunityToolkit()
 			.ConfigureSyncfusionToolkit()
 			.ConfigureMauiHandlers(handlers => {
@@ -65,6 +63,7 @@ public static class MauiProgram
 		builder.Services.AddTransient<AuthHandler>();
 		builder.Services.AddSingleton<BankAccountFormViewModel>();
 		builder.Services.AddTransient<BankAccountFormPage>();
+		builder.Services.AddTransient<BankEnterprisePickerPage>();
 
 		builder.Services.AddSingleton<IAuthContract, AuthService>();
 
