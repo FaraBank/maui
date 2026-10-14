@@ -24,7 +24,7 @@ public partial class BankAccountFormPage : ContentPage
 		}
 
 		value = IbanExtraCharsRegex().Replace(value, string.Empty);
-		return IbanRegex().IsMatch(value) ? null : "two letter & 24 digits";
+		return IbanRegex().IsMatch(value) ? null : "XX1234-5678-9012-3456-7890-1234";
 	}
 
 	private void OnBalanceTextChanged(object? sender, TextChangedEventArgs e) {

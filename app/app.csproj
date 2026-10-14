@@ -44,8 +44,8 @@
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
-		<AndroidSdkDirectory>/Volumes/989123430412/Library/Android/sdk</AndroidSdkDirectory>
-		<JavaSdkDirectory>/opt/homebrew/Cellar/openjdk@21/21.0.8/libexec/openjdk.jdk/Contents/Home</JavaSdkDirectory>
+		<AndroidSdkDirectory>$(MAUI_ANDROID_SDK_PATH)</AndroidSdkDirectory>
+		<JavaSdkDirectory>$(MAUI_JDK_PATH)</JavaSdkDirectory>
 
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>

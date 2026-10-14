@@ -32,7 +32,7 @@
 			                               Hint="IBAN *"
 			                               ContainerType="Outlined"
 			                               OutlineCornerRadius="8">
-				<Entry x:Name="IbanEntry" Text="{Binding IbanValue}" Unfocused="OnIbanUnfocused" />
+				<Entry x:Name="IbanEntry" Text="{Binding IbanValue}" Unfocused="OnIbanUnfocused" Placeholder="XX1234-5678-9012-3456-7890-1234" />
 			</inputLayout:SfTextInputLayout>
 			<inputLayout:SfTextInputLayout Hint="Currency *" ContainerType="Outlined" OutlineCornerRadius="8">
 				<Picker ItemsSource="{Binding Currencies}" SelectedItem="{Binding CurrencyValue}" />
