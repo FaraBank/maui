@@ -1,9 +1,12 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using AppoMobi.Specials;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FaraBank.Api.Version1Public;
 using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Core;
 using FaraBank.NETClient.Modules.Authenticate;
+using FaraBank.NETClient.Modules.LocalizedResource;
+using FaraBank.NETClient.Primitives;
 using Microsoft.Extensions.Logging;
 
 namespace FaraBank.NETClient.Modules.BankAccount.Form;
@@ -13,12 +16,20 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	private readonly Client api;
 	private readonly ApiConfig apiConfig;
 	private readonly IAuthContract auth;
+	private readonly ILocalizedResourceContract localizedResourceProvider;
 	private readonly ILogger<BankAccountFormViewModel> logger;
 
-	public BankAccountFormViewModel(IAuthContract auth, ApiConfig apiConfig, Client api, ILogger<BankAccountFormViewModel> logger) {
+	public BankAccountFormViewModel(
+		ApiConfig apiConfig,
+		Client api,
+		IAuthContract auth,
+		ILocalizedResourceContract localizedResourceProvider,
+		ILogger<BankAccountFormViewModel> logger
+	) {
 		this.api = api;
 		this.apiConfig = apiConfig;
 		this.auth = auth;
+		this.localizedResourceProvider = localizedResourceProvider;
 		this.logger = logger;
 		_ = Initialize();
 	}
@@ -39,6 +50,9 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	public partial string IbanValue { get; set; } = string.Empty;
 
 	[ObservableProperty]
+	public partial string IbanError { get; private set; } = string.Empty;
+
+	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(CurrencySymbol))]
 	public partial string CurrencyValue { get; set; } = string.Empty;
 
@@ -49,6 +63,9 @@ public partial class BankAccountFormViewModel : ViewModelBase
 		"IRR" => "﷼",
 		_ => string.Empty,
 	};
+
+	[ObservableProperty]
+	public partial string CurrencyError { get; private set; } = string.Empty;
 
 	[ObservableProperty]
 	public partial string BalanceValue { get; set; } = string.Empty;
@@ -70,6 +87,8 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	public string BankEnterpriseName => BankEnterprise?.Name ?? string.Empty;
 
 	public string BankEnterpriseLogo => BankEnterprise?.Logo ?? string.Empty;
+
+	public string BankEnterpriseError { get; private set; } = string.Empty;
 
 	[ObservableProperty]
 	public partial string BankEnterprisesQuery { get; set; } = string.Empty;
@@ -97,34 +116,45 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	private Task CloseBankEnterprises() => Shell.Current.GoToAsync("..");
 
 	[RelayCommand]
-	private Task SubmitForm() => Task.CompletedTask;
+	private async Task SubmitForm() {
+		bool anyError = false;
+		if (BankEnterprise == null) {
+			BankEnterpriseError = localizedResourceProvider.Localized("BankAccountForm.BankNeededMessage");
+			anyError = true;
+		}
+
+		var iban = Iban.TryParse(IbanValue);
+		if (iban is null) {
+			IbanError = localizedResourceProvider.Localized("BankAccountForm.IbanUnsupportedMessage");
+			anyError = true;
+		}
+
+		if (!Enum.TryParse<Currency>(CurrencyValue, out var currency)) {
+			CurrencyError = localizedResourceProvider.Localized("BankAccountForm.IbanUnsupportedMessage");
+			anyError = true;
+		}
+
+		if (anyError) {
+			return;
+		}
+
+		await api.BankAccountsPOSTAsync(apiConfig.ClientID, new BankAccountOwnerInput() {
+			BankEnterpriseGlobalID = BankEnterprise!.GlobalID,
+			Iban = iban!.Value,
+			Currency = currency,
+			Name = NameValue,
+			Number = NumberValue,
+		});
+	}
 
 	private async Task Initialize() {
 		try {
 			var enterprises = await auth.Call(cancellationToken => api.BankEnterprisesAsync(apiConfig.ClientID, cancellationToken));
-			foreach (var enterprise in enterprises) {
-				enterprise.Logo = LogoUrl(enterprise.Logo);
-			}
 
 			BankEnterprises = enterprises;
 			logger.LogInformation("BankEnterprises: {Count}", BankEnterprises.Count());
 		} catch (Exception exception) {
 			logger.LogError(exception, "Error happened during Initialize.");
 		}
-	}
-
-	private string LogoUrl(string? logo) {
-		if (string.IsNullOrWhiteSpace(logo) || logo.Contains("X-FB-CLIENT=", StringComparison.Ordinal)) {
-			return logo ?? string.Empty;
-		}
-
-		var absolute = logo;
-		if (!Uri.TryCreate(logo, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)) {
-			var path = logo.StartsWith('/') ? logo[1..] : logo;
-			absolute = $"{apiConfig.BaseUrl.TrimEnd('/')}/{path}";
-		}
-
-		var separator = absolute.Contains('?', StringComparison.Ordinal) ? "&" : "?";
-		return $"{absolute}{separator}X-FB-CLIENT={Uri.EscapeDataString(apiConfig.ClientID)}";
 	}
 }

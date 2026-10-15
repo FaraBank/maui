@@ -6,6 +6,7 @@ using FaraBank.NETClient.Core;
 using FaraBank.NETClient.Modules.Authenticate;
 using FaraBank.NETClient.Modules.BankAccount.Form;
 using FaraBank.NETClient.Modules.Dashboard;
+using FaraBank.NETClient.Modules.LocalizedResource;
 using FaraBank.NETClient.Pages;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -68,6 +69,7 @@ public static class MauiProgram
 		builder.Services.AddTransient<BankEnterprisePickerPage>();
 
 		builder.Services.AddSingleton<IAuthContract, AuthService>();
+		builder.Services.AddSingleton<ILocalizedResourceContract, LocalizedResourceService>();
 
 		var platformConfig =
 #if ANDROID

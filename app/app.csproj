@@ -87,6 +87,7 @@
 		<PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
 		<PackageReference Include="Microsoft.Maui.Controls" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+		<PackageReference Include="No1.Commons" />
 		<PackageReference Include="NodaTime" />
 	</ItemGroup>
 

@@ -10,10 +10,11 @@
 	Title="{Binding Title}">
 	<ScrollView>
 		<VerticalStackLayout Padding="5" Spacing="10" Margin="5">
-			<inputLayout:SfTextInputLayout Hint="Bank *"
-			                               ContainerType="Outlined"
-			                               OutlineCornerRadius="8"
-			                               ShowLeadingView="{Binding BankEnterpriseLogo, Converter={toolkit:IsStringNotNullOrWhiteSpaceConverter}}">
+			<inputLayout:SfTextInputLayout  Hint="Bank *"
+											ErrorText="{Binding BankEnterpriseError}"
+											ContainerType="Outlined"
+											OutlineCornerRadius="8"
+											ShowLeadingView="{Binding BankEnterpriseLogo, Converter={toolkit:IsStringNotNullOrWhiteSpaceConverter}}">
 				<inputLayout:SfTextInputLayout.GestureRecognizers>
 					<TapGestureRecognizer Command="{Binding OpenBankEnterprisesCommand}" />
 				</inputLayout:SfTextInputLayout.GestureRecognizers>
@@ -28,48 +29,49 @@
 				       IsReadOnly="True"
 				       InputTransparent="True" />
 			</inputLayout:SfTextInputLayout>
-		<inputLayout:SfTextInputLayout x:Name="IbanLayout"
+			<inputLayout:SfTextInputLayout x:Name="IbanLayout"
 			                               Hint="IBAN *"
+											ErrorText="{Binding IbanError}"
 			                               ContainerType="Outlined"
 			                               OutlineCornerRadius="8">
 				<Entry x:Name="IbanEntry" Text="{Binding IbanValue}" Unfocused="OnIbanUnfocused" Placeholder="XX1234-5678-9012-3456-7890-1234" />
 			</inputLayout:SfTextInputLayout>
-			<inputLayout:SfTextInputLayout Hint="Currency *" ContainerType="Outlined" OutlineCornerRadius="8">
+			<inputLayout:SfTextInputLayout Hint="Currency *" ContainerType="Outlined" OutlineCornerRadius="8" ErrorText="{Binding CurrencyError}">
 				<Picker ItemsSource="{Binding Currencies}" SelectedItem="{Binding CurrencyValue}" />
 			</inputLayout:SfTextInputLayout>
-		<expander:SfExpander IsExpanded="False" HeaderIconPosition="End">
-			<expander:SfExpander.Header>
-				<Label Text="Optional details" Margin="10" VerticalOptions="Center" />
-			</expander:SfExpander.Header>
-			<expander:SfExpander.Content>
-				<VerticalStackLayout Spacing="10" Padding="5">
-					<inputLayout:SfTextInputLayout Hint="Name" ContainerType="Outlined" OutlineCornerRadius="8">
-						<Entry Text="{Binding NameValue}" />
-					</inputLayout:SfTextInputLayout>
-					<inputLayout:SfTextInputLayout Hint="Number" ContainerType="Outlined" OutlineCornerRadius="8">
-						<Entry Text="{Binding NumberValue}" />
-					</inputLayout:SfTextInputLayout>
-					<inputLayout:SfTextInputLayout Hint="Holder" ContainerType="Outlined" OutlineCornerRadius="8">
-						<Entry Text="{Binding HolderValue}" />
-					</inputLayout:SfTextInputLayout>
-					<inputLayout:SfTextInputLayout Hint="Balance"
+			<expander:SfExpander IsExpanded="False" HeaderIconPosition="End">
+				<expander:SfExpander.Header>
+					<Label Text="Optional details" Margin="10" VerticalOptions="Center" />
+				</expander:SfExpander.Header>
+				<expander:SfExpander.Content>
+					<VerticalStackLayout Spacing="10" Padding="5">
+						<inputLayout:SfTextInputLayout Hint="Name" ContainerType="Outlined" OutlineCornerRadius="8">
+							<Entry Text="{Binding NameValue}" />
+						</inputLayout:SfTextInputLayout>
+						<inputLayout:SfTextInputLayout Hint="Number" ContainerType="Outlined" OutlineCornerRadius="8">
+							<Entry Text="{Binding NumberValue}" />
+						</inputLayout:SfTextInputLayout>
+						<inputLayout:SfTextInputLayout Hint="Holder" ContainerType="Outlined" OutlineCornerRadius="8">
+							<Entry Text="{Binding HolderValue}" />
+						</inputLayout:SfTextInputLayout>
+						<inputLayout:SfTextInputLayout Hint="Balance"
 					                               ContainerType="Outlined"
 					                               OutlineCornerRadius="8"
 					                               ShowLeadingView="{Binding CurrencySymbol, Converter={toolkit:IsStringNotNullOrWhiteSpaceConverter}}">
-						<inputLayout:SfTextInputLayout.LeadingView>
-							<Label Text="{Binding CurrencySymbol}"
+							<inputLayout:SfTextInputLayout.LeadingView>
+								<Label Text="{Binding CurrencySymbol}"
 							       HorizontalOptions="Start"
 							       VerticalOptions="Center"
 							       WidthRequest="10" />
-						</inputLayout:SfTextInputLayout.LeadingView>
-						<Entry Text="{Binding BalanceValue}"
+							</inputLayout:SfTextInputLayout.LeadingView>
+							<Entry Text="{Binding BalanceValue}"
 						       Keyboard="Numeric"
 						       TextChanged="OnBalanceTextChanged" />
-					</inputLayout:SfTextInputLayout>
-				</VerticalStackLayout>
-			</expander:SfExpander.Content>
-		</expander:SfExpander>
-		<Button Text="Submit" Command="{Binding SubmitFormCommand}" />
+						</inputLayout:SfTextInputLayout>
+					</VerticalStackLayout>
+				</expander:SfExpander.Content>
+			</expander:SfExpander>
+			<Button Text="Submit" Command="{Binding SubmitFormCommand}" />
 		</VerticalStackLayout>
 	</ScrollView>
 </ContentPage>
