@@ -1,5 +1,5 @@
 using FaraBank.NETClient.Modules.BankAccount.Form;
-using System.Text.RegularExpressions;
+using FaraBank.NETClient.Primitives;
 
 namespace FaraBank.NETClient.Pages;
 
@@ -10,21 +10,6 @@ public partial class BankAccountFormPage : ContentPage
 	public BankAccountFormPage(BankAccountFormViewModel viewModel) {
 		InitializeComponent();
 		BindingContext = viewModel;
-	}
-
-	[GeneratedRegex(@"[\s\-\._\:\,]+")]
-	private static partial Regex IbanExtraCharsRegex();
-
-	[GeneratedRegex(@"\w{2}\d{24}")]
-	private static partial Regex IbanRegex();
-
-	private static string? ValidateIban(string value) {
-		if (string.IsNullOrWhiteSpace(value)) {
-			return "IBAN needed";
-		}
-
-		value = IbanExtraCharsRegex().Replace(value, string.Empty);
-		return IbanRegex().IsMatch(value) ? null : "XX1234-5678-9012-3456-7890-1234";
 	}
 
 	private void OnBalanceTextChanged(object? sender, TextChangedEventArgs e) {
@@ -52,13 +37,23 @@ public partial class BankAccountFormPage : ContentPage
 			entry.Text = formatted;
 			entry.CursorPosition = cursor;
 			entry.SelectionLength = 0;
+			BalanceCursor.Text = cursor.ToString(System.Globalization.CultureInfo.InvariantCulture);
 			balanceFormatting = false;
 		});
 	}
 
 	private void OnIbanUnfocused(object? sender, FocusEventArgs e) {
-		var error = ValidateIban(IbanEntry.Text ?? string.Empty);
-		IbanLayout.HasError = error is not null;
-		IbanLayout.ErrorText = error ?? string.Empty;
+		var text = IbanEntry.Text ?? string.Empty;
+		string error;
+		if (string.IsNullOrWhiteSpace(text)) {
+			error = "IBAN needed";
+		} else if (Iban.TryParse(text) is null) {
+			error = "XX1234-5678-9012-3456-7890-1234";
+		} else {
+			error = string.Empty;
+		}
+
+		IbanLayout.HasError = error.Length > 0;
+		IbanLayout.ErrorText = error;
 	}
 }

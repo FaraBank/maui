@@ -11,6 +11,7 @@
 							 HorizontalOptions="Center"
 							 VerticalOptions="Center">
 			<Button Text="Login/Register"
+					AutomationId="LoginButton"
 					Command="{Binding LoginCommand}"
 					HorizontalOptions="Center" />
 		</VerticalStackLayout>

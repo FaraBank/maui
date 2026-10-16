@@ -25,4 +25,13 @@ internal static class DatabaseSchema
 			Gate.Release();
 		}
 	}
+
+	internal static void Reset() {
+		Gate.Wait();
+		try {
+			ready = false;
+		} finally {
+			Gate.Release();
+		}
+	}
 }

@@ -59,6 +59,11 @@
 		<Company>No1</Company>
 		<Product>FaraBank.NETClient</Product>
 		<LangVersion>preview</LangVersion>
+		<FB_ENV Condition="'$(FB_ENV)' == ''">dev</FB_ENV>
+		<ClientPlatform Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">and</ClientPlatform>
+		<ClientPlatform Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">ios</ClientPlatform>
+		<ClientPlatform Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">mac</ClientPlatform>
+		<ClientPlatform Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">win</ClientPlatform>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -72,14 +77,21 @@
 		<MauiImage Include="Resources\Images\*" />
 		<!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" Exclude="Resources\Fonts\.DS_Store" />
-		<MauiAsset Include="appsettings.android.json" />
-		<MauiAsset Include="appsettings.ios.json" />
-		<MauiAsset Include="appsettings.json" />
+		<MauiAsset Include="settings\appsettings.$(ClientPlatform).$(FB_ENV).json" LogicalName="settings/appsettings.$(ClientPlatform).$(FB_ENV).json" Condition="'$(ClientPlatform)' != '' and '$(FB_ENV)' != ''" />
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 
+	<ItemGroup Condition="'$(FB_ENV)' != 'uitest'">
+		<Compile Remove="**\*.UiTest.cs" />
+		<Compile Remove="UiTesting\**\*.cs" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(FB_ENV)' == 'uitest'">
+		<Compile Remove="Modules\Authenticate\AuthService.cs" />
+		<Compile Remove="Modules\BankEnterprise\BankEnterpriseService.cs" />
+		<Compile Remove="Platforms\Android\MainActivity.cs" />
+	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="DrawnUi.Maui" />
 		<PackageReference Include="Microsoft.Extensions.Configuration.Json" />
@@ -166,6 +178,8 @@
 
 		<ParameterGroup>
 			<FilePath ParameterType="System.String" Required="true" />
+			<AppEnv ParameterType="System.String" Required="true" />
+			<PlatformName ParameterType="System.String" Required="true" />
 			<AuthRealmUrl ParameterType="System.String" Required="true" />
 			<ApiUrl ParameterType="System.String" Required="true" />
 		</ParameterGroup>
@@ -178,6 +192,8 @@
 
 public static class BuildConfig
 {{
+	public const string Environment = ""{AppEnv}"";
+	public const string Platform = ""{PlatformName}"";
 #pragma warning disable S1075
 	public const string AuthRealmUrl = ""{AuthRealmUrl}"";
 	public const string ApiUrl = ""{ApiUrl}"";
@@ -190,10 +206,13 @@ public static class BuildConfig
 	</UsingTask>
 
 	<Target Name="GenerateBuildConfig" BeforeTargets="CoreCompile">
+		<Error Condition="'$(FB_ENV)' != 'test' and '$(FB_ENV)' != 'uitest' and '$(FB_ENV)' != 'dev' and '$(FB_ENV)' != 'prod'" Text="FB_ENV must be one of: test, uitest, dev, prod. Set the FB_ENV environment variable, or pass -p:FB_ENV=dev. When it is omitted, the build uses dev." />
 		<Error Condition="'$(FB_AUTH_REALM_URL)' == ''" Text="FB_AUTH_REALM_URL environment variable is not defined." />
 		<Error Condition="'$(FB_API_URL)' == ''" Text="FB_API_URL environment variable is not defined." />
+		<Error Condition="'$(ClientPlatform)' == ''" Text="Platform was not set for $(TargetFramework)." />
+		<Error Condition="!Exists('$(MSBuildProjectDirectory)\settings\appsettings.$(ClientPlatform).$(FB_ENV).json')" Text="Missing settings/appsettings.$(ClientPlatform).$(FB_ENV).json." />
 
-		<GenerateBuildConfig FilePath="$(MSBuildProjectDirectory)/BuildConfig.cs" AuthRealmUrl="$(FB_AUTH_REALM_URL)" ApiUrl="$(FB_API_URL)" />
+		<GenerateBuildConfig FilePath="$(MSBuildProjectDirectory)/BuildConfig.cs" AppEnv="$(FB_ENV)" PlatformName="$(ClientPlatform)" AuthRealmUrl="$(FB_AUTH_REALM_URL)" ApiUrl="$(FB_API_URL)" />
 	</Target>
 
 </Project>

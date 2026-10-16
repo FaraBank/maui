@@ -14,7 +14,8 @@
 		<ToolbarItem Text="Close" Command="{Binding CloseBankEnterprisesCommand}" />
 	</ContentPage.ToolbarItems>
 	<Grid RowDefinitions="Auto,*">
-		<SearchBar Placeholder="Search bank"
+		<SearchBar AutomationId="BankSearch"
+				   Placeholder="Search bank"
 				   Text="{Binding BankEnterprisesQuery, Mode=TwoWay}" />
 		<CollectionView Grid.Row="1"
 						ItemsSource="{Binding FilteredBankEnterprises}"
@@ -22,7 +23,7 @@
 						SelectionMode="Single">
 			<CollectionView.ItemTemplate>
 				<DataTemplate x:DataType="bankEnterprise:BankEnterprisePublicPortable">
-					<Grid Padding="12,0" MinimumHeightRequest="44" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+					<Grid AutomationId="{Binding Name}" Padding="12,0" MinimumHeightRequest="44" ColumnDefinitions="Auto,*" ColumnSpacing="12">
 						<Image Grid.Column="0"
 							   Source="{Binding Logo}"
 							   IsVisible="{Binding Logo, Converter={toolkit:IsStringNotNullOrWhiteSpaceConverter}}"

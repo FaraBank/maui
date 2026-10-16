@@ -16,8 +16,8 @@ public sealed partial class Iban
 
 	public string Value => Code + Number;
 
-	public static Iban? TryParse(string value) {
-		if (value.IsUseless()) {
+	public static Iban? TryParse(string? value) {
+		if (value is not { Length: >= 2 } || value.IsUseless()) {
 			return null;
 		}
 
@@ -31,7 +31,7 @@ public sealed partial class Iban
 		return new Iban(code, numbers);
 	}
 
-	[GeneratedRegex(@"\w{2}\d{24}")]
+	[GeneratedRegex(@"^\w{2}\d{24}$")]
 	private static partial Regex IbanPattern();
 
 	[GeneratedRegex(@"\D")]

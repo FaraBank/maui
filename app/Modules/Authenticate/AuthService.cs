@@ -3,8 +3,6 @@ using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Core;
 using System.Net;
 using System.Net.Http.Headers;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -12,8 +10,6 @@ namespace FaraBank.NETClient.Modules.Authenticate;
 
 public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthContract, IDisposable
 {
-	private static readonly TimeSpan AccessTokenRefreshSkew = TimeSpan.FromSeconds(60);
-
 	private readonly SemaphoreSlim refreshLock = new(1, 1);
 
 	private bool disposed;
@@ -44,7 +40,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 		this.StoredToken = JsonSerializer.Deserialize<StoredTokens>(tokensJson, options) ?? throw new InvalidOperationException($"Unable to parse below json as {nameof(StoredToken)} class: \n{tokensJson}");
 		this.UserDetails = JsonSerializer.Deserialize<LoggedInUser>(detailsJson, options) ?? throw new InvalidOperationException($"Unable to parse below json as {nameof(UserDetails)} class: \n{detailsJson}");
 
-		if (IsJwtExpired(this.StoredToken.RefreshTokenExpiration, TimeSpan.Zero)) {
+		if (AuthRules.IsJwtExpired(this.StoredToken.RefreshTokenExpiration, TimeSpan.Zero)) {
 			ClearTokensCache();
 			return AuthStates.UnauthenticatedInstance;
 		}
@@ -129,28 +125,6 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 		this.disposed = true;
 	}
 
-	private static bool IsJwtExpired(long expiration, TimeSpan skew) {
-		var expiresAt = DateTimeOffset.FromUnixTimeSeconds(expiration);
-		return expiresAt <= DateTimeOffset.UtcNow.Add(skew);
-	}
-
-	private static (string Verifier, string Challenge) GeneratePkceCodeChallenge() {
-		var bytes = RandomNumberGenerator.GetBytes(32);
-		var verifier = Base64UrlEncode(bytes);
-		var hash = SHA256.HashData(Encoding.ASCII.GetBytes(verifier));
-		var challenge = Base64UrlEncode(hash);
-		return (verifier, challenge);
-	}
-
-	private static string Base64UrlEncode(byte[] bytes) {
-		return Convert.ToBase64String(bytes)
-			.TrimEnd('=')
-			.Replace('+', '-')
-			.Replace('/', '_');
-	}
-
-	private static bool IsUrl(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
-
 	private void ClearTokensCache() {
 		this.StoredToken = null;
 		this.UserDetails = null;
@@ -165,47 +139,22 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 			}
 
 			var refreshRequired = rejectedAccessToken is null
-				? IsJwtExpired(tokens.AccessTokenExpiration, AccessTokenRefreshSkew)
+				? AuthRules.IsJwtExpired(tokens.AccessTokenExpiration, AuthRules.AccessTokenRefreshSkew)
 				: tokens.IssuedTokens.AccessToken == rejectedAccessToken;
 			if (!refreshRequired) {
 				return true;
 			}
 
-			if (string.IsNullOrWhiteSpace(tokens.IssuedTokens.RefreshToken) || IsJwtExpired(tokens.RefreshTokenExpiration, TimeSpan.Zero)) {
+			if (string.IsNullOrWhiteSpace(tokens.IssuedTokens.RefreshToken) || AuthRules.IsJwtExpired(tokens.RefreshTokenExpiration, TimeSpan.Zero)) {
 				return false;
 			}
 
 			using var http = new HttpClient();
-			using var response = await http.PostAsync(
-				$"{authConfig.RealmUrl}/protocol/openid-connect/token",
-				new FormUrlEncodedContent(new Dictionary<string, string> {
-					["grant_type"] = "refresh_token",
-					["client_id"] = authConfig.ClientID,
-					["refresh_token"] = tokens.IssuedTokens.RefreshToken,
-				}),
-				cancellationToken);
-
-			if (!response.IsSuccessStatusCode) {
+			var refreshed = AuthRules.ApplyRefresh(
+				await AuthTokenRefresh.RequestAsync(http, authConfig.RealmUrl, authConfig.ClientID, tokens.IssuedTokens.RefreshToken, cancellationToken),
+				tokens.IssuedTokens);
+			if (refreshed is null) {
 				return false;
-			}
-
-			IssuedTokens? refreshed;
-			try {
-				refreshed = JsonSerializer.Deserialize<IssuedTokens>(await response.Content.ReadAsStringAsync(cancellationToken));
-			} catch (JsonException) {
-				return false;
-			}
-
-			if (refreshed is null || string.IsNullOrWhiteSpace(refreshed.AccessToken)) {
-				return false;
-			}
-
-			if (string.IsNullOrWhiteSpace(refreshed.RefreshToken)) {
-				refreshed = refreshed with { RefreshToken = tokens.IssuedTokens.RefreshToken };
-			}
-
-			if (string.IsNullOrWhiteSpace(refreshed.IdToken)) {
-				refreshed = refreshed with { IdToken = tokens.IssuedTokens.IdToken };
 			}
 
 			this.StoredToken = StoredTokens.From(refreshed);
@@ -230,11 +179,8 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 
 	private async Task LoginInternalAsync(CancellationToken cancellationToken) {
 		// 1. Generate PKCE values
-		var (codeVerifier, codeChallenge) = GeneratePkceCodeChallenge();
-
-		if (!IsUrl(authConfig.RealmUrl)) {
-			throw new InvalidOperationException($"value `{authConfig.RealmUrl}` is not valid url. Define it by env variable Auth__BaseUrl.");
-		}
+		var (codeVerifier, codeChallenge) = AuthRules.GeneratePkceCodeChallenge();
+		AuthRules.EnsureRealmUrl(authConfig.RealmUrl);
 
 		// 2. Build authorization URL
 		var authorizationUrl =

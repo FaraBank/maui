@@ -8,6 +8,6 @@
 
 	<VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center">
 		<Label Text="This is dashboard" HorizontalTextAlignment="Center" Margin="5"/>
-		<Button Text="Add Bank Account" Command="{Binding OpenBankAccountFormCommand}"/>
+		<Button Text="Add Bank Account" AutomationId="AddBankAccount" Command="{Binding OpenBankAccountFormCommand}"/>
 	</VerticalStackLayout>
 </ContentPage>

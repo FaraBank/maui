@@ -1,0 +1,29 @@
+name: Build FaraBank.NETClient app
+
+on:
+  push:
+
+jobs:
+  test:
+    name: tests/unit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Show .NET SDK
+        run: dotnet --info
+
+      - name: Restore
+        run: dotnet restore tests/unit/unit.csproj
+
+      - name: Build
+        run: dotnet build tests/unit/unit.csproj --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test tests/unit/unit.csproj --configuration Release --no-build --nologo

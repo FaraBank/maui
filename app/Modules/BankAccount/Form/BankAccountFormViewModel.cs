@@ -34,8 +34,10 @@ public partial class BankAccountFormViewModel : ViewModelBase
 		this.bankAccounts = bankAccounts;
 		this.bankEnterprises = bankEnterprises;
 		this.logger = logger;
-		_ = Task.Run(async () => await Initialize());
+		Initialization = Initialize();
 	}
+
+	public Task Initialization { get; }
 
 	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(Title))]

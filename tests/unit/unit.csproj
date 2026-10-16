@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<LangVersion>preview</LangVersion>
+		<IsPackable>false</IsPackable>
+		<IsTestProject>true</IsTestProject>
+		<RootNamespace>FaraBank.NETClient.Tests</RootNamespace>
+		<AssemblyName>FaraBank.NETClient.Tests</AssemblyName>
+		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Using Include="Microsoft.Maui.Controls" />
+		<Using Include="NUnit.Framework" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="CommunityToolkit.Mvvm" />
+		<PackageReference Include="coverlet.collector" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" />
+		<PackageReference Include="NodaTime" />
+		<PackageReference Include="No1.Commons" />
+		<PackageReference Include="NUnit" />
+		<PackageReference Include="NUnit.Analyzers" />
+		<PackageReference Include="NUnit3TestAdapter" />
+		<PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Remove="FaraBank.NETClient.UITests/**" />
+		<None Remove="FaraBank.NETClient.UITests/**" />
+		<EmbeddedResource Remove="FaraBank.NETClient.UITests/**" />
+		<Content Remove="FaraBank.NETClient.UITests/**" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Include="..\..\app\Configs\ApiConfig.cs" Link="App\Configs\ApiConfig.cs" />
+		<Compile Include="..\..\app\Core\ViewModelBase.cs" Link="App\Core\ViewModelBase.cs" />
+		<Compile Include="..\..\app\Database\**\*.cs" Link="App\Database\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\app\Modules\Authenticate\AuthRules.cs" Link="App\Modules\Authenticate\AuthRules.cs" />
+		<Compile Include="..\..\app\Modules\Authenticate\AuthStates.cs" Link="App\Modules\Authenticate\AuthStates.cs" />
+		<Compile Include="..\..\app\Modules\Authenticate\AuthTokenRefresh.cs" Link="App\Modules\Authenticate\AuthTokenRefresh.cs" />
+		<Compile Include="..\..\app\Modules\Authenticate\IAuthContract.cs" Link="App\Modules\Authenticate\IAuthContract.cs" />
+		<Compile Include="..\..\app\Modules\Authenticate\IssuedTokens.cs" Link="App\Modules\Authenticate\IssuedTokens.cs" />
+		<Compile Include="..\..\app\Modules\BankAccount\BankAccountEntity.cs" Link="App\Modules\BankAccount\BankAccountEntity.cs" />
+		<Compile Include="..\..\app\Modules\BankAccount\BankAccountService.cs" Link="App\Modules\BankAccount\BankAccountService.cs" />
+		<Compile Include="..\..\app\Modules\BankAccount\Form\BalanceGrouping.cs" Link="App\Modules\BankAccount\Form\BalanceGrouping.cs" />
+		<Compile Include="..\..\app\Modules\BankAccount\Form\BankAccountFormViewModel.cs" Link="App\Modules\BankAccount\Form\BankAccountFormViewModel.cs" />
+		<Compile Include="..\..\app\Modules\BankAccount\IBankAccountContract.cs" Link="App\Modules\BankAccount\IBankAccountContract.cs" />
+		<Compile Include="..\..\app\Modules\BankEnterprise\BankEnterpriseEntity.cs" Link="App\Modules\BankEnterprise\BankEnterpriseEntity.cs" />
+		<Compile Include="..\..\app\Modules\BankEnterprise\BankEnterpriseService.cs" Link="App\Modules\BankEnterprise\BankEnterpriseService.cs" />
+		<Compile Include="..\..\app\Modules\BankEnterprise\BankEnterpriseUtility.cs" Link="App\Modules\BankEnterprise\BankEnterpriseUtility.cs" />
+		<Compile Include="..\..\app\Modules\BankEnterprise\IBankEnterpriseContract.cs" Link="App\Modules\BankEnterprise\IBankEnterpriseContract.cs" />
+		<Compile Include="..\..\app\Modules\LocalizedResource\ILocalizedResourceContract.cs" Link="App\Modules\LocalizedResource\ILocalizedResourceContract.cs" />
+		<Compile Include="..\..\app\Modules\LocalizedResource\LocalizedResourceService.cs" Link="App\Modules\LocalizedResource\LocalizedResourceService.cs" />
+		<Compile Include="..\..\app\Modules\StoredTokens.cs" Link="App\Modules\StoredTokens.cs" />
+		<Compile Include="..\..\app\Primitives\Iban.cs" Link="App\Primitives\Iban.cs" />
+	</ItemGroup>
+</Project>

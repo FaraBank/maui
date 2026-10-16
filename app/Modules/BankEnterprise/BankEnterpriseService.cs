@@ -23,7 +23,7 @@ public class BankEnterpriseService(IDbContextFactory<AppDbContext> contexts, Cli
 		yield return (await SyncAsync(remote, cancellationToken)).Select(BankEnterpriseUtility.Portable);
 	}
 
-	private async Task<IReadOnlyList<BankEnterpriseEntity>> SyncAsync(IEnumerable<BankEnterprisePublicPortable> enterprises, CancellationToken cancellationToken) {
+	internal async Task<IReadOnlyList<BankEnterpriseEntity>> SyncAsync(IEnumerable<BankEnterprisePublicPortable> enterprises, CancellationToken cancellationToken) {
 		await using var context = await contexts.CreateDbContextAsync(cancellationToken);
 		await DatabaseSchema.MigrateAsync(context, cancellationToken);
 		var now = SystemClock.Instance.GetCurrentInstant();

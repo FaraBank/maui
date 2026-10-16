@@ -81,15 +81,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<IBankAccountContract, BankAccountService>();
 		builder.Services.AddSingleton<IBankEnterpriseContract, BankEnterpriseService>();
 
-		var platformConfig =
-#if ANDROID
-			"appsettings.android.json";
-#elif IOS
-			"appsettings.ios.json";
-#else
-			"appsettings.json";
-#endif
-		using var stream = FileSystem.OpenAppPackageFileAsync(platformConfig).GetAwaiter().GetResult();
+		using var stream = FileSystem.OpenAppPackageFileAsync($"settings/appsettings.{BuildConfig.Platform}.{BuildConfig.Environment}.json").GetAwaiter().GetResult();
 		builder.Configuration.AddJsonStream(stream);
 		builder.Services.AddSingleton(builder.Configuration.GetSection("Auth").Get<AuthConfig>() ?? throw new InvalidOperationException("Auth section returns empty configuration"));
 		var apiConfig = builder.Configuration.GetSection("Api").Get<ApiConfig>() ?? throw new InvalidOperationException("Api section returns empty configuration");

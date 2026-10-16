@@ -1,3 +1,7 @@
 <Solution>
-  <Project Path="app/app.csproj" />
+  <Project Path="app/app.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
+  <Project Path="tests/unit/unit.csproj" />
+  <Project Path="tests/ui/ui.csproj" />
 </Solution>
