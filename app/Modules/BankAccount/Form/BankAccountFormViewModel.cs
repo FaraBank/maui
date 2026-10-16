@@ -1,13 +1,13 @@
-﻿using AppoMobi.Specials;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FaraBank.Api.Version1Public;
 using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Core;
-using FaraBank.NETClient.Modules.Authenticate;
+using FaraBank.NETClient.Modules.BankEnterprise;
 using FaraBank.NETClient.Modules.LocalizedResource;
 using FaraBank.NETClient.Primitives;
 using Microsoft.Extensions.Logging;
+using NodaTime;
 
 namespace FaraBank.NETClient.Modules.BankAccount.Form;
 
@@ -15,23 +15,26 @@ public partial class BankAccountFormViewModel : ViewModelBase
 {
 	private readonly Client api;
 	private readonly ApiConfig apiConfig;
-	private readonly IAuthContract auth;
 	private readonly ILocalizedResourceContract localizedResourceProvider;
+	private readonly IBankAccountContract bankAccounts;
+	private readonly IBankEnterpriseContract bankEnterprises;
 	private readonly ILogger<BankAccountFormViewModel> logger;
 
 	public BankAccountFormViewModel(
 		ApiConfig apiConfig,
 		Client api,
-		IAuthContract auth,
 		ILocalizedResourceContract localizedResourceProvider,
+		IBankAccountContract bankAccounts,
+		IBankEnterpriseContract bankEnterprises,
 		ILogger<BankAccountFormViewModel> logger
 	) {
 		this.api = api;
 		this.apiConfig = apiConfig;
-		this.auth = auth;
 		this.localizedResourceProvider = localizedResourceProvider;
+		this.bankAccounts = bankAccounts;
+		this.bankEnterprises = bankEnterprises;
 		this.logger = logger;
-		_ = Initialize();
+		_ = Task.Run(async () => await Initialize());
 	}
 
 	[ObservableProperty]
@@ -138,23 +141,40 @@ public partial class BankAccountFormViewModel : ViewModelBase
 			return;
 		}
 
-		await api.BankAccountsPOSTAsync(apiConfig.ClientID, new BankAccountOwnerInput() {
-			BankEnterpriseGlobalID = BankEnterprise!.GlobalID,
+		var enterprise = BankEnterprise!;
+		var created = await api.BankAccountsPOSTAsync(apiConfig.ClientID, new BankAccountOwnerInput() {
+			BankEnterpriseGlobalID = enterprise.GlobalID,
 			Iban = iban!.Value,
 			Currency = currency,
 			Name = NameValue,
 			Number = NumberValue,
 		});
+		var now = SystemClock.Instance.GetCurrentInstant();
+		await bankAccounts.SaveAsync(new BankAccountEntity {
+			GlobalID = created.GlobalID,
+			SyncForced = created.SyncForced,
+			Created = now,
+			Updated = now,
+			Currency = created.Currency.ToString(),
+			Name = created.Name,
+			BalanceSigned = (decimal)created.BalanceSigned,
+			BalanceAbsolute = (decimal)created.BalanceAbsolute,
+			Number = created.Number,
+			Iban = created.Iban ?? string.Empty,
+			CustomerID = created.CustomerID,
+			Comment = created.Comment,
+			BankEnterpriseGlobalID = enterprise.GlobalID,
+			BankName = enterprise.Name,
+			BankBic = enterprise.Bic,
+			BankLogo = enterprise.Logo,
+		});
+
+		logger.LogInformation("Saved bank account {GlobalID}", created.GlobalID);
 	}
 
 	private async Task Initialize() {
-		try {
-			var enterprises = await auth.Call(cancellationToken => api.BankEnterprisesAsync(apiConfig.ClientID, cancellationToken));
-
+		await foreach (var enterprises in bankEnterprises.WatchAsync()) {
 			BankEnterprises = enterprises;
-			logger.LogInformation("BankEnterprises: {Count}", BankEnterprises.Count());
-		} catch (Exception exception) {
-			logger.LogError(exception, "Error happened during Initialize.");
 		}
 	}
 }

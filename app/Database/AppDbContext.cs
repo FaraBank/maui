@@ -1,0 +1,47 @@
+using FaraBank.NETClient.Modules.BankAccount;
+using FaraBank.NETClient.Modules.BankEnterprise;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using NodaTime;
+using SQLitePCL;
+
+namespace FaraBank.NETClient.Database;
+
+public class AppDbContext : DbContext
+{
+	static AppDbContext() => Batteries_V2.Init();
+
+	public AppDbContext(DbContextOptions<AppDbContext> options)
+		: base(options) {
+	}
+
+	public DbSet<BankAccountEntity> BankAccounts => this.Set<BankAccountEntity>();
+
+	public DbSet<BankEnterpriseEntity> BankEnterprises => this.Set<BankEnterpriseEntity>();
+
+	protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) {
+		configurationBuilder.Properties<Instant>().HaveConversion<InstantConverter>();
+		configurationBuilder.Properties<Instant?>().HaveConversion<NullableInstantConverter>();
+	}
+
+	protected override void OnModelCreating(ModelBuilder modelBuilder) {
+		modelBuilder.Entity<BankAccountEntity>().HasIndex(account => account.GlobalID).IsUnique();
+		modelBuilder.Entity<BankEnterpriseEntity>().HasIndex(enterprise => enterprise.GlobalID).IsUnique();
+	}
+
+	internal sealed class InstantConverter : ValueConverter<Instant, long>
+	{
+		public InstantConverter()
+			: base(instant => instant.ToUnixTimeMilliseconds(), millis => Instant.FromUnixTimeMilliseconds(millis)) {
+		}
+	}
+
+	internal sealed class NullableInstantConverter : ValueConverter<Instant?, long?>
+	{
+		public NullableInstantConverter()
+			: base(
+				instant => instant.HasValue ? instant.Value.ToUnixTimeMilliseconds() : null,
+				millis => millis.HasValue ? Instant.FromUnixTimeMilliseconds(millis.Value) : null) {
+		}
+	}
+}

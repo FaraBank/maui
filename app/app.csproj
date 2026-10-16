@@ -95,7 +95,7 @@
 	<ItemGroup>
 		<PackageReference Include="CommunityToolkit.Mvvm" />
 		<PackageReference Include="CommunityToolkit.Maui" />
-		<PackageReference Include="Microsoft.Data.Sqlite.Core" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
 		<PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
 		<PackageReference Include="Syncfusion.Maui.Toolkit" />
 	</ItemGroup>

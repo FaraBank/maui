@@ -3,11 +3,15 @@ using DrawnUi.Draw;
 using FaraBank.Api.Version1Public;
 using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Core;
+using FaraBank.NETClient.Database;
 using FaraBank.NETClient.Modules.Authenticate;
+using FaraBank.NETClient.Modules.BankAccount;
 using FaraBank.NETClient.Modules.BankAccount.Form;
+using FaraBank.NETClient.Modules.BankEnterprise;
 using FaraBank.NETClient.Modules.Dashboard;
 using FaraBank.NETClient.Modules.LocalizedResource;
 using FaraBank.NETClient.Pages;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Syncfusion.Maui.Toolkit.Hosting;
@@ -58,18 +62,24 @@ public static class MauiProgram
 		builder.Services.AddSingleton<DashboardViewModel>();
 		builder.Services.AddSingleton<AppShellViewModel>();
 		builder.Services.AddSingleton<AuthenticateViewModel>();
+		builder.Services.AddSingleton<BankAccountFormViewModel>();
 
 		builder.Services.AddTransient<DashboardPage>();
 		builder.Services.AddTransient<AuthenticatePage>();
 		builder.Services.AddTransient<ProcessingPage>();
-
-		builder.Services.AddTransient<AuthHandler>();
-		builder.Services.AddSingleton<BankAccountFormViewModel>();
 		builder.Services.AddTransient<BankAccountFormPage>();
 		builder.Services.AddTransient<BankEnterprisePickerPage>();
 
+		builder.Services.AddTransient<AuthHandler>();
+
 		builder.Services.AddSingleton<IAuthContract, AuthService>();
 		builder.Services.AddSingleton<ILocalizedResourceContract, LocalizedResourceService>();
+		builder.Services.AddDbContextFactory<AppDbContext>(options => {
+			var path = Path.Combine(FileSystem.AppDataDirectory, "fb.db");
+			options.UseSqlite($"Data Source={path};Default Timeout=5");
+		});
+		builder.Services.AddSingleton<IBankAccountContract, BankAccountService>();
+		builder.Services.AddSingleton<IBankEnterpriseContract, BankEnterpriseService>();
 
 		var platformConfig =
 #if ANDROID
