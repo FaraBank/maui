@@ -3,7 +3,7 @@
 	<PropertyGroup>
 		<TargetFrameworks>net10.0-android</TargetFrameworks>
 		<TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
-		<!-- <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks> -->
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
 
 		<!-- Note for MacCatalyst:
 		The default runtime is maccatalyst-x64, except in Release config, in which case the default is
@@ -77,7 +77,7 @@
 		<MauiImage Include="Resources\Images\*" />
 		<!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" Exclude="Resources\Fonts\.DS_Store" />
-		<MauiAsset Include="settings\appsettings.$(ClientPlatform).$(FB_ENV).json" LogicalName="settings/appsettings.$(ClientPlatform).$(FB_ENV).json" Condition="'$(ClientPlatform)' != '' and '$(FB_ENV)' != ''" />
+		<MauiAsset Include="settings\$(ClientPlatform)\appsettings.$(ClientPlatform).$(FB_ENV).json" LogicalName="settings/$(ClientPlatform)/appsettings.$(ClientPlatform).$(FB_ENV).json" Condition="'$(ClientPlatform)' != '' and '$(FB_ENV)' != ''" />
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
@@ -210,7 +210,7 @@ public static class BuildConfig
 		<Error Condition="'$(FB_AUTH_REALM_URL)' == ''" Text="FB_AUTH_REALM_URL environment variable is not defined." />
 		<Error Condition="'$(FB_API_URL)' == ''" Text="FB_API_URL environment variable is not defined." />
 		<Error Condition="'$(ClientPlatform)' == ''" Text="Platform was not set for $(TargetFramework)." />
-		<Error Condition="!Exists('$(MSBuildProjectDirectory)\settings\appsettings.$(ClientPlatform).$(FB_ENV).json')" Text="Missing settings/appsettings.$(ClientPlatform).$(FB_ENV).json." />
+		<Error Condition="!Exists('$(MSBuildProjectDirectory)\settings\$(ClientPlatform)\appsettings.$(ClientPlatform).$(FB_ENV).json')" Text="Missing settings/$(ClientPlatform)/appsettings.$(ClientPlatform).$(FB_ENV).json." />
 
 		<GenerateBuildConfig FilePath="$(MSBuildProjectDirectory)/BuildConfig.cs" AppEnv="$(FB_ENV)" PlatformName="$(ClientPlatform)" AuthRealmUrl="$(FB_AUTH_REALM_URL)" ApiUrl="$(FB_API_URL)" />
 	</Target>

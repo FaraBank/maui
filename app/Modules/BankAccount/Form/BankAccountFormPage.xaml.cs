@@ -1,3 +1,4 @@
+using FaraBank.NETClient.Controls;
 using FaraBank.NETClient.Modules.BankAccount.Form;
 using FaraBank.NETClient.Primitives;
 
@@ -43,12 +44,12 @@ public partial class BankAccountFormPage : ContentPage
 	}
 
 	private void OnIbanUnfocused(object? sender, FocusEventArgs e) {
-		var text = IbanEntry.Text ?? string.Empty;
+		var text = IbanField.Text ?? string.Empty;
 		string error;
 		if (string.IsNullOrWhiteSpace(text)) {
 			error = "IBAN needed";
 		} else if (Iban.TryParse(text) is null) {
-			error = "XX1234-5678-9012-3456-7890-1234";
+			error = IbanMask.Pattern;
 		} else {
 			error = string.Empty;
 		}

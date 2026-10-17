@@ -4,13 +4,13 @@
              xmlns:authenticate="clr-namespace:FaraBank.NETClient.Modules.Authenticate"
              x:Class="FaraBank.NETClient.Pages.AuthenticatePage"
 			 x:DataType="authenticate:AuthenticateViewModel"
-             Title="Login|Register">
+             Title="Login or Register">
 
 	<Grid>
 		<VerticalStackLayout Spacing="5"
 							 HorizontalOptions="Center"
 							 VerticalOptions="Center">
-			<Button Text="Login/Register"
+			<Button Text="Login or Register"
 					AutomationId="LoginButton"
 					Command="{Binding LoginCommand}"
 					HorizontalOptions="Center" />

@@ -5,6 +5,7 @@
 	xmlns:viewModels="clr-namespace:FaraBank.NETClient.Modules.BankAccount.Form"
 	xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
 	x:DataType="viewModels:BankAccountFormViewModel"
+	xmlns:controls="clr-namespace:FaraBank.NETClient.Controls"
 	xmlns:inputLayout="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
 	xmlns:expander="clr-namespace:Syncfusion.Maui.Toolkit.Expander;assembly=Syncfusion.Maui.Toolkit"
 	Title="{Binding Title}">
@@ -31,13 +32,15 @@
 				       IsReadOnly="True"
 				       InputTransparent="True" />
 			</inputLayout:SfTextInputLayout>
-			<inputLayout:SfTextInputLayout x:Name="IbanLayout"
-			                               Hint="IBAN *"
-											ErrorText="{Binding IbanError}"
-			                               ContainerType="Outlined"
-			                               OutlineCornerRadius="8">
-				<Entry x:Name="IbanEntry" AutomationId="Iban" Text="{Binding IbanValue}" Unfocused="OnIbanUnfocused" Placeholder="XX1234-5678-9012-3456-7890-1234" />
-			</inputLayout:SfTextInputLayout>
+			<Grid>
+				<inputLayout:SfTextInputLayout x:Name="IbanLayout"
+				                               Hint="IBAN *"
+												ErrorText="{Binding IbanError}"
+				                               ContainerType="Outlined"
+				                               OutlineCornerRadius="8">
+					<controls:IbanEntry x:Name="IbanField" Style="{StaticResource EntryStyle}" AutomationId="Iban" Text="{Binding IbanValue}" Unfocused="OnIbanUnfocused" />
+				</inputLayout:SfTextInputLayout>
+			</Grid>
 			<inputLayout:SfTextInputLayout Hint="Currency *" ContainerType="Outlined" OutlineCornerRadius="8" ErrorText="{Binding CurrencyError}">
 				<Picker ItemsSource="{Binding Currencies}" SelectedItem="{Binding CurrencyValue}" />
 			</inputLayout:SfTextInputLayout>

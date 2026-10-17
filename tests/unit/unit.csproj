@@ -48,6 +48,7 @@
 		<Compile Include="..\..\app\Modules\Authenticate\IssuedTokens.cs" Link="App\Modules\Authenticate\IssuedTokens.cs" />
 		<Compile Include="..\..\app\Modules\BankAccount\BankAccountEntity.cs" Link="App\Modules\BankAccount\BankAccountEntity.cs" />
 		<Compile Include="..\..\app\Modules\BankAccount\BankAccountService.cs" Link="App\Modules\BankAccount\BankAccountService.cs" />
+		<Compile Include="..\..\app\Controls\IbanMask.cs" Link="App\Controls\IbanMask.cs" />
 		<Compile Include="..\..\app\Modules\BankAccount\Form\BalanceGrouping.cs" Link="App\Modules\BankAccount\Form\BalanceGrouping.cs" />
 		<Compile Include="..\..\app\Modules\BankAccount\Form\BankAccountFormViewModel.cs" Link="App\Modules\BankAccount\Form\BankAccountFormViewModel.cs" />
 		<Compile Include="..\..\app\Modules\BankAccount\IBankAccountContract.cs" Link="App\Modules\BankAccount\IBankAccountContract.cs" />
