@@ -27,6 +27,7 @@
 
 		<!-- Display name -->
 		<ApplicationTitle>FaraBank</ApplicationTitle>
+		<ApplicationTitle Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">FaraBank*</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>No1.FaraBank.NETClient</ApplicationId>
