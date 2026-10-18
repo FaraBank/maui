@@ -56,8 +56,10 @@
 		<Compile Include="..\..\app\Modules\BankEnterprise\BankEnterpriseService.cs" Link="App\Modules\BankEnterprise\BankEnterpriseService.cs" />
 		<Compile Include="..\..\app\Modules\BankEnterprise\BankEnterpriseUtility.cs" Link="App\Modules\BankEnterprise\BankEnterpriseUtility.cs" />
 		<Compile Include="..\..\app\Modules\BankEnterprise\IBankEnterpriseContract.cs" Link="App\Modules\BankEnterprise\IBankEnterpriseContract.cs" />
-		<Compile Include="..\..\app\Modules\LocalizedResource\ILocalizedResourceContract.cs" Link="App\Modules\LocalizedResource\ILocalizedResourceContract.cs" />
-		<Compile Include="..\..\app\Modules\LocalizedResource\LocalizedResourceService.cs" Link="App\Modules\LocalizedResource\LocalizedResourceService.cs" />
+		<Compile Include="..\..\app\Resources\Strings\AppResources.cs" Link="App\Resources\Strings\AppResources.cs" />
+		<EmbeddedResource Include="..\..\app\Resources\Strings\AppResources.resx" Link="App\Resources\Strings\AppResources.resx">
+			<ManifestResourceName>FaraBank.NETClient.Resources.Strings.AppResources</ManifestResourceName>
+		</EmbeddedResource>
 		<Compile Include="..\..\app\Modules\StoredTokens.cs" Link="App\Modules\StoredTokens.cs" />
 		<Compile Include="..\..\app\Primitives\Iban.cs" Link="App\Primitives\Iban.cs" />
 	</ItemGroup>

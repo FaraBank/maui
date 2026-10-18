@@ -4,38 +4,39 @@
     x:Class="FaraBank.NETClient.AppShell"
     xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.SegmentedControl;assembly=Syncfusion.Maui.Toolkit"
     xmlns:pages="clr-namespace:FaraBank.NETClient.Pages"
+    xmlns:strings="clr-namespace:FaraBank.NETClient.Resources.Strings"
     FlyoutBehavior="Flyout"
-    Title="FaraBank">
+    Title="{x:Static strings:AppResources.AppTitle}">
 
     <ShellContent
         x:Name="ProcessingContent"
         IsVisible="True"
-        Title="Start"
+        Title="{x:Static strings:AppResources.ShellStart}"
         Icon="{StaticResource IconDashboard}"
         ContentTemplate="{DataTemplate pages:ProcessingPage}"
         Route="processing"
-        SemanticProperties.Description="Authentication"
-        SemanticProperties.Hint="Navigate to Authentication"/>
+        SemanticProperties.Description="{x:Static strings:AppResources.ShellAuthenticationDescription}"
+        SemanticProperties.Hint="{x:Static strings:AppResources.ShellAuthenticationHint}"/>
 
     <ShellContent
         x:Name="AuthenticateContent"
         IsVisible="False"
-        Title="Login"
+        Title="{x:Static strings:AppResources.ShellLogin}"
         Icon="{StaticResource IconDashboard}"
         ContentTemplate="{DataTemplate pages:AuthenticatePage}"
         Route="auth"
-        SemanticProperties.Description="Authentication"
-        SemanticProperties.Hint="Navigate to Authentication"/>
+        SemanticProperties.Description="{x:Static strings:AppResources.ShellAuthenticationDescription}"
+        SemanticProperties.Hint="{x:Static strings:AppResources.ShellAuthenticationHint}"/>
 
     <ShellContent
         x:Name="DashboardContent"
         IsVisible="False"
-        Title="Dashboard"
+        Title="{x:Static strings:AppResources.ShellDashboard}"
         Icon="{StaticResource IconSample}"
         ContentTemplate="{DataTemplate pages:DashboardPage}"
         Route="baf"
-        SemanticProperties.Description="Bank Account From"
-        SemanticProperties.Hint="Navigate to Bank Account Form"/>
+        SemanticProperties.Description="{x:Static strings:AppResources.ShellDashboardDescription}"
+        SemanticProperties.Hint="{x:Static strings:AppResources.ShellDashboardHint}"/>
 
     <Shell.FlyoutFooterTemplate>
         <DataTemplate>
@@ -46,8 +47,8 @@
                     SegmentWidth="40" SegmentHeight="40">
                     <sf:SfSegmentedControl.ItemsSource>
                         <x:Array Type="{x:Type sf:SfSegmentItem}">
-                            <sf:SfSegmentItem ImageSource="{StaticResource IconLight}" SemanticProperties.Description="Light mode"/>
-                            <sf:SfSegmentItem ImageSource="{StaticResource IconDark}" SemanticProperties.Description="Dark mode"/>
+                            <sf:SfSegmentItem ImageSource="{StaticResource IconLight}" SemanticProperties.Description="{x:Static strings:AppResources.ShellLightMode}"/>
+                            <sf:SfSegmentItem ImageSource="{StaticResource IconDark}" SemanticProperties.Description="{x:Static strings:AppResources.ShellDarkMode}"/>
                         </x:Array>
                     </sf:SfSegmentedControl.ItemsSource>
                 </sf:SfSegmentedControl>

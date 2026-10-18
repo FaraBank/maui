@@ -11,6 +11,7 @@ using FaraBank.NETClient.Modules.BankEnterprise;
 using FaraBank.NETClient.Modules.Dashboard;
 using FaraBank.NETClient.Modules.LocalizedResource;
 using FaraBank.NETClient.Pages;
+using FaraBank.NETClient.Resources.Strings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -21,6 +22,7 @@ namespace FaraBank.NETClient;
 public static class MauiProgram
 {
 	public static MauiApp CreateMauiApp() {
+		AppCulture.Apply();
 #pragma warning disable CA1416
 		var builder = MauiApp.CreateBuilder();
 		builder

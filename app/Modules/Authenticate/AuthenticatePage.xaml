@@ -2,15 +2,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:authenticate="clr-namespace:FaraBank.NETClient.Modules.Authenticate"
+             xmlns:strings="clr-namespace:FaraBank.NETClient.Resources.Strings"
              x:Class="FaraBank.NETClient.Pages.AuthenticatePage"
 			 x:DataType="authenticate:AuthenticateViewModel"
-             Title="Login or Register">
+             Title="{x:Static strings:AppResources.AuthenticateLoginOrRegister}">
 
 	<Grid>
 		<VerticalStackLayout Spacing="5"
 							 HorizontalOptions="Center"
 							 VerticalOptions="Center">
-			<Button Text="Login or Register"
+			<Button Text="{x:Static strings:AppResources.AuthenticateLoginOrRegister}"
 					AutomationId="LoginButton"
 					Command="{Binding LoginCommand}"
 					HorizontalOptions="Center" />

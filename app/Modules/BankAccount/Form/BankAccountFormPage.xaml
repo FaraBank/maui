@@ -6,13 +6,14 @@
 	xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
 	x:DataType="viewModels:BankAccountFormViewModel"
 	xmlns:controls="clr-namespace:FaraBank.NETClient.Controls"
+	xmlns:strings="clr-namespace:FaraBank.NETClient.Resources.Strings"
 	xmlns:inputLayout="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
 	xmlns:expander="clr-namespace:Syncfusion.Maui.Toolkit.Expander;assembly=Syncfusion.Maui.Toolkit"
 	Title="{Binding Title}">
 	<ScrollView>
 		<VerticalStackLayout Padding="5" Spacing="10" Margin="5">
 			<inputLayout:SfTextInputLayout AutomationId="BankLayout"
-											Hint="Bank *"
+											Hint="{x:Static strings:AppResources.BankAccountFormBankHint}"
 											ErrorText="{Binding BankEnterpriseError}"
 											ContainerType="Outlined"
 											OutlineCornerRadius="8"
@@ -34,32 +35,33 @@
 			</inputLayout:SfTextInputLayout>
 			<Grid>
 				<inputLayout:SfTextInputLayout x:Name="IbanLayout"
-				                               Hint="IBAN *"
+				                               Hint="{x:Static strings:AppResources.BankAccountFormIbanHint}"
 												ErrorText="{Binding IbanError}"
+												HasError="{Binding IbanError, Converter={toolkit:IsStringNotNullOrWhiteSpaceConverter}}"
 				                               ContainerType="Outlined"
 				                               OutlineCornerRadius="8">
 					<controls:IbanEntry x:Name="IbanField" Style="{StaticResource EntryStyle}" AutomationId="Iban" Text="{Binding IbanValue}" Unfocused="OnIbanUnfocused" />
 				</inputLayout:SfTextInputLayout>
 			</Grid>
-			<inputLayout:SfTextInputLayout Hint="Currency *" ContainerType="Outlined" OutlineCornerRadius="8" ErrorText="{Binding CurrencyError}">
+			<inputLayout:SfTextInputLayout Hint="{x:Static strings:AppResources.BankAccountFormCurrencyHint}" ContainerType="Outlined" OutlineCornerRadius="8" ErrorText="{Binding CurrencyError}">
 				<Picker ItemsSource="{Binding Currencies}" SelectedItem="{Binding CurrencyValue}" />
 			</inputLayout:SfTextInputLayout>
 			<expander:SfExpander IsExpanded="False" HeaderIconPosition="End">
 				<expander:SfExpander.Header>
-					<Label Text="Optional details" AutomationId="OptionalDetails" Margin="10" VerticalOptions="Center" />
+					<Label Text="{x:Static strings:AppResources.BankAccountFormOptionalDetails}" AutomationId="OptionalDetails" Margin="10" VerticalOptions="Center" />
 				</expander:SfExpander.Header>
 				<expander:SfExpander.Content>
 					<VerticalStackLayout Spacing="10" Padding="5">
-						<inputLayout:SfTextInputLayout Hint="Name" ContainerType="Outlined" OutlineCornerRadius="8">
+						<inputLayout:SfTextInputLayout Hint="{x:Static strings:AppResources.BankAccountFormNameHint}" ContainerType="Outlined" OutlineCornerRadius="8">
 							<Entry AutomationId="Name" Text="{Binding NameValue}" />
 						</inputLayout:SfTextInputLayout>
-						<inputLayout:SfTextInputLayout Hint="Number" ContainerType="Outlined" OutlineCornerRadius="8">
+						<inputLayout:SfTextInputLayout Hint="{x:Static strings:AppResources.BankAccountFormNumberHint}" ContainerType="Outlined" OutlineCornerRadius="8">
 							<Entry Text="{Binding NumberValue}" />
 						</inputLayout:SfTextInputLayout>
-						<inputLayout:SfTextInputLayout Hint="Holder" ContainerType="Outlined" OutlineCornerRadius="8">
+						<inputLayout:SfTextInputLayout Hint="{x:Static strings:AppResources.BankAccountFormHolderHint}" ContainerType="Outlined" OutlineCornerRadius="8">
 							<Entry Text="{Binding HolderValue}" />
 						</inputLayout:SfTextInputLayout>
-						<inputLayout:SfTextInputLayout Hint="Balance"
+						<inputLayout:SfTextInputLayout Hint="{x:Static strings:AppResources.BankAccountFormBalanceHint}"
 					                               ContainerType="Outlined"
 					                               OutlineCornerRadius="8"
 					                               ShowLeadingView="{Binding CurrencySymbol, Converter={toolkit:IsStringNotNullOrWhiteSpaceConverter}}">
@@ -82,7 +84,7 @@
 					</VerticalStackLayout>
 				</expander:SfExpander.Content>
 			</expander:SfExpander>
-			<Button Text="Submit" AutomationId="Submit" Command="{Binding SubmitFormCommand}" />
+			<Button Text="{x:Static strings:AppResources.BankAccountFormSubmit}" AutomationId="Submit" Command="{Binding SubmitFormCommand}" />
 		</VerticalStackLayout>
 	</ScrollView>
 </ContentPage>

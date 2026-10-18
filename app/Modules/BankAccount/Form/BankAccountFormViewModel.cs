@@ -4,8 +4,8 @@ using FaraBank.Api.Version1Public;
 using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Core;
 using FaraBank.NETClient.Modules.BankEnterprise;
-using FaraBank.NETClient.Modules.LocalizedResource;
 using FaraBank.NETClient.Primitives;
+using FaraBank.NETClient.Resources.Strings;
 using Microsoft.Extensions.Logging;
 using NodaTime;
 
@@ -15,7 +15,6 @@ public partial class BankAccountFormViewModel : ViewModelBase
 {
 	private readonly Client api;
 	private readonly ApiConfig apiConfig;
-	private readonly ILocalizedResourceContract localizedResourceProvider;
 	private readonly IBankAccountContract bankAccounts;
 	private readonly IBankEnterpriseContract bankEnterprises;
 	private readonly ILogger<BankAccountFormViewModel> logger;
@@ -23,14 +22,12 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	public BankAccountFormViewModel(
 		ApiConfig apiConfig,
 		Client api,
-		ILocalizedResourceContract localizedResourceProvider,
 		IBankAccountContract bankAccounts,
 		IBankEnterpriseContract bankEnterprises,
 		ILogger<BankAccountFormViewModel> logger
 	) {
 		this.api = api;
 		this.apiConfig = apiConfig;
-		this.localizedResourceProvider = localizedResourceProvider;
 		this.bankAccounts = bankAccounts;
 		this.bankEnterprises = bankEnterprises;
 		this.logger = logger;
@@ -43,7 +40,7 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	[NotifyPropertyChangedFor(nameof(Title))]
 	public partial Guid? GlobalID { get; set; }
 
-	public string Title => GlobalID.HasValue ? "Updating..." : "Creating";
+	public string Title => GlobalID.HasValue ? AppResources.BankAccountFormUpdating : AppResources.BankAccountFormCreating;
 
 	[ObservableProperty]
 	public partial string NameValue { get; set; } = string.Empty;
@@ -124,18 +121,18 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	private async Task SubmitForm() {
 		bool anyError = false;
 		if (BankEnterprise == null) {
-			BankEnterpriseError = localizedResourceProvider.Localized("BankAccountForm.BankNeededMessage");
+			BankEnterpriseError = AppResources.BankAccountFormBankNeeded;
 			anyError = true;
 		}
 
 		var iban = Iban.TryParse(IbanValue);
 		if (iban is null) {
-			IbanError = localizedResourceProvider.Localized("BankAccountForm.IbanUnsupportedMessage");
+			IbanError = AppResources.BankAccountFormIbanUnsupported;
 			anyError = true;
 		}
 
 		if (!Enum.TryParse<Currency>(CurrencyValue, out var currency)) {
-			CurrencyError = localizedResourceProvider.Localized("BankAccountForm.IbanUnsupportedMessage");
+			CurrencyError = AppResources.BankAccountFormCurrencyUnsupported;
 			anyError = true;
 		}
 

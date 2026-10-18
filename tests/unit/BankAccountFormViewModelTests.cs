@@ -4,7 +4,7 @@ using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Modules.BankAccount;
 using FaraBank.NETClient.Modules.BankAccount.Form;
 using FaraBank.NETClient.Modules.BankEnterprise;
-using FaraBank.NETClient.Modules.LocalizedResource;
+using FaraBank.NETClient.Resources.Strings;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace FaraBank.NETClient.Tests;
@@ -23,7 +23,6 @@ public sealed class BankAccountFormViewModelTests
 		viewModel = new BankAccountFormViewModel(
 			new ApiConfig("client"),
 			client,
-			new LocalizedResourceService(),
 			new SavedAccounts(),
 			new EnterpriseSource(),
 			NullLogger<BankAccountFormViewModel>.Instance);
@@ -43,11 +42,11 @@ public sealed class BankAccountFormViewModelTests
 
 	[Test]
 	public void TitlesANewAccountUntilItHasAnId() {
-		Assert.That(viewModel.Title, Is.EqualTo("Creating"));
+		Assert.That(viewModel.Title, Is.EqualTo(AppResources.BankAccountFormCreating));
 
 		viewModel.GlobalID = Guid.NewGuid();
 
-		Assert.That(viewModel.Title, Is.EqualTo("Updating..."));
+		Assert.That(viewModel.Title, Is.EqualTo(AppResources.BankAccountFormUpdating));
 	}
 
 	[Test]
@@ -76,7 +75,7 @@ public sealed class BankAccountFormViewModelTests
 
 		await viewModel.SubmitFormCommand.ExecuteAsync(null);
 
-		Assert.That(viewModel.BankEnterpriseError, Is.EqualTo("BankAccountForm.BankNeededMessage"));
+		Assert.That(viewModel.BankEnterpriseError, Is.EqualTo(AppResources.BankAccountFormBankNeeded));
 		Assert.That(client.BankAccountPosts, Is.Zero);
 	}
 
@@ -88,7 +87,7 @@ public sealed class BankAccountFormViewModelTests
 
 		await viewModel.SubmitFormCommand.ExecuteAsync(null);
 
-		Assert.That(viewModel.IbanError, Is.EqualTo("BankAccountForm.IbanUnsupportedMessage"));
+		Assert.That(viewModel.IbanError, Is.EqualTo(AppResources.BankAccountFormIbanUnsupported));
 		Assert.That(viewModel.CurrencyError, Is.Empty);
 		Assert.That(viewModel.BankEnterpriseError, Is.Empty);
 		Assert.That(client.BankAccountPosts, Is.Zero);
@@ -102,7 +101,7 @@ public sealed class BankAccountFormViewModelTests
 
 		await viewModel.SubmitFormCommand.ExecuteAsync(null);
 
-		Assert.That(viewModel.CurrencyError, Is.EqualTo("BankAccountForm.IbanUnsupportedMessage"));
+		Assert.That(viewModel.CurrencyError, Is.EqualTo(AppResources.BankAccountFormCurrencyUnsupported));
 		Assert.That(viewModel.IbanError, Is.Empty);
 		Assert.That(client.BankAccountPosts, Is.Zero);
 	}
@@ -114,9 +113,9 @@ public sealed class BankAccountFormViewModelTests
 
 		await viewModel.SubmitFormCommand.ExecuteAsync(null);
 
-		Assert.That(viewModel.BankEnterpriseError, Is.EqualTo("BankAccountForm.BankNeededMessage"));
-		Assert.That(viewModel.IbanError, Is.EqualTo("BankAccountForm.IbanUnsupportedMessage"));
-		Assert.That(viewModel.CurrencyError, Is.EqualTo("BankAccountForm.IbanUnsupportedMessage"));
+		Assert.That(viewModel.BankEnterpriseError, Is.EqualTo(AppResources.BankAccountFormBankNeeded));
+		Assert.That(viewModel.IbanError, Is.EqualTo(AppResources.BankAccountFormIbanUnsupported));
+		Assert.That(viewModel.CurrencyError, Is.EqualTo(AppResources.BankAccountFormCurrencyUnsupported));
 		Assert.That(client.BankAccountPosts, Is.Zero);
 	}
 

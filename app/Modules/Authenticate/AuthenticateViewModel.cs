@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FaraBank.NETClient.Core;
+using FaraBank.NETClient.Resources.Strings;
 
 namespace FaraBank.NETClient.Modules.Authenticate;
 
@@ -21,10 +22,10 @@ public partial class AuthenticateViewModel : ViewModelBase
 	public partial AuthStates? State { get; set; }
 
 	public string Title => State switch {
-		null => "Loading",
-		AuthStates.Unauthenticated => "Login",
-		AuthStates.Authenticated => "Continue",
-		_ => "Unknown",
+		null => AppResources.AuthenticateLoading,
+		AuthStates.Unauthenticated => AppResources.AuthenticateLogin,
+		AuthStates.Authenticated => AppResources.AuthenticateContinue,
+		_ => AppResources.AuthenticateUnknown,
 	};
 
 	public bool Loading => State is null;

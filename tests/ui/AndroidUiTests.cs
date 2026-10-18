@@ -136,7 +136,7 @@ public sealed class AndroidUiTests
 		Reveal("Bank");
 		Assert.That(WaitForId("Bank").Text, Does.Contain("Mellat"));
 		Reveal("Iban");
-		Assert.That(CountText("XX1234-5678-9012-3456-7890-1234") + CountText("BankAccountForm.IbanUnsupportedMessage"), Is.GreaterThan(0));
+		Assert.That(CountText("XX1234-5678-9012-3456-7890-1234") + CountText("Enter a supported IBAN."), Is.GreaterThan(0));
 	}
 
 	private void Launch(string mode) {

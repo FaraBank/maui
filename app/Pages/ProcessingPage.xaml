@@ -2,11 +2,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:models="clr-namespace:FaraBank.NETClient.Modules.BankAccount"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:strings="clr-namespace:FaraBank.NETClient.Resources.Strings"
              x:Class="FaraBank.NETClient.Pages.ProcessingPage"
-             Title="Processing...">
+             Title="{x:Static strings:AppResources.ProcessingTitle}">
 
 	<VerticalStackLayout 	HorizontalOptions="Center"
 							VerticalOptions="Center">
-		<Label Text="Please wait..." HorizontalOptions="Center" />
+		<Label Text="{x:Static strings:AppResources.ProcessingMessage}" HorizontalOptions="Center" />
 	</VerticalStackLayout>
 </ContentPage>

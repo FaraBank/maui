@@ -1,6 +1,7 @@
 using FaraBank.NETClient.Controls;
 using FaraBank.NETClient.Modules.BankAccount.Form;
 using FaraBank.NETClient.Primitives;
+using FaraBank.NETClient.Resources.Strings;
 
 namespace FaraBank.NETClient.Pages;
 
@@ -47,7 +48,7 @@ public partial class BankAccountFormPage : ContentPage
 		var text = IbanField.Text ?? string.Empty;
 		string error;
 		if (string.IsNullOrWhiteSpace(text)) {
-			error = "IBAN needed";
+			error = AppResources.BankAccountFormIbanNeeded;
 		} else if (Iban.TryParse(text) is null) {
 			error = IbanMask.Pattern;
 		} else {

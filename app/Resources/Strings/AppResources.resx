@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>FaraBank</value>
+  </data>
+  <data name="PageDirection" xml:space="preserve">
+    <value>LeftToRight</value>
+  </data>
+  <data name="ShellStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="ShellLogin" xml:space="preserve">
+    <value>Login</value>
+  </data>
+  <data name="ShellDashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="ShellAuthenticationDescription" xml:space="preserve">
+    <value>Authentication</value>
+  </data>
+  <data name="ShellAuthenticationHint" xml:space="preserve">
+    <value>Navigate to Authentication</value>
+  </data>
+  <data name="ShellDashboardDescription" xml:space="preserve">
+    <value>Bank Account From</value>
+  </data>
+  <data name="ShellDashboardHint" xml:space="preserve">
+    <value>Navigate to Bank Account Form</value>
+  </data>
+  <data name="ShellLightMode" xml:space="preserve">
+    <value>Light mode</value>
+  </data>
+  <data name="ShellDarkMode" xml:space="preserve">
+    <value>Dark mode</value>
+  </data>
+  <data name="ProcessingTitle" xml:space="preserve">
+    <value>Processing...</value>
+  </data>
+  <data name="ProcessingMessage" xml:space="preserve">
+    <value>Please wait...</value>
+  </data>
+  <data name="DashboardTitle" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="DashboardMessage" xml:space="preserve">
+    <value>This is dashboard</value>
+  </data>
+  <data name="DashboardAddBankAccount" xml:space="preserve">
+    <value>Add Bank Account</value>
+  </data>
+  <data name="AuthenticateLoginOrRegister" xml:space="preserve">
+    <value>Login or Register</value>
+  </data>
+  <data name="AuthenticateLoading" xml:space="preserve">
+    <value>Loading</value>
+  </data>
+  <data name="AuthenticateLogin" xml:space="preserve">
+    <value>Login</value>
+  </data>
+  <data name="AuthenticateContinue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="AuthenticateUnknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="BankEnterprisePickerTitle" xml:space="preserve">
+    <value>Bank Enterprise</value>
+  </data>
+  <data name="BankEnterprisePickerClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="BankEnterprisePickerSearch" xml:space="preserve">
+    <value>Search bank</value>
+  </data>
+  <data name="BankAccountFormCreating" xml:space="preserve">
+    <value>Creating</value>
+  </data>
+  <data name="BankAccountFormUpdating" xml:space="preserve">
+    <value>Updating...</value>
+  </data>
+  <data name="BankAccountFormBankHint" xml:space="preserve">
+    <value>Bank *</value>
+  </data>
+  <data name="BankAccountFormIbanHint" xml:space="preserve">
+    <value>IBAN *</value>
+  </data>
+  <data name="BankAccountFormCurrencyHint" xml:space="preserve">
+    <value>Currency *</value>
+  </data>
+  <data name="BankAccountFormOptionalDetails" xml:space="preserve">
+    <value>Optional details</value>
+  </data>
+  <data name="BankAccountFormNameHint" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="BankAccountFormNumberHint" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="BankAccountFormHolderHint" xml:space="preserve">
+    <value>Holder</value>
+  </data>
+  <data name="BankAccountFormBalanceHint" xml:space="preserve">
+    <value>Balance</value>
+  </data>
+  <data name="BankAccountFormSubmit" xml:space="preserve">
+    <value>Submit</value>
+  </data>
+  <data name="BankAccountFormBankNeeded" xml:space="preserve">
+    <value>Select a bank.</value>
+  </data>
+  <data name="BankAccountFormIbanNeeded" xml:space="preserve">
+    <value>IBAN needed</value>
+  </data>
+  <data name="BankAccountFormIbanUnsupported" xml:space="preserve">
+    <value>Enter a supported IBAN.</value>
+  </data>
+  <data name="BankAccountFormCurrencyUnsupported" xml:space="preserve">
+    <value>Select a supported currency.</value>
+  </data>
+</root>
