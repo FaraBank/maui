@@ -42,11 +42,11 @@ public class BankEnterpriseService(IDbContextFactory<AppDbContext> contexts, Cli
 				byGlobalId.Add(portable.GlobalID, entity);
 			}
 
-			entity.OrderIndex = 0;
 			entity.Name = portable.Name ?? string.Empty;
 			entity.Bic = portable.Bic ?? string.Empty;
 			entity.Logo = string.IsNullOrWhiteSpace(portable.Logo) ? null : portable.Logo;
 			entity.Updated = now;
+			entity.OrderIndex = portable.OrderIndex;
 		}
 
 		context.BankEnterprises.RemoveRange(existing.Where(enterprise => !incomingIds.Contains(enterprise.GlobalID)));

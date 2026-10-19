@@ -8,6 +8,7 @@ using FaraBank.NETClient.Modules.Authenticate;
 using FaraBank.NETClient.Modules.BankAccount;
 using FaraBank.NETClient.Modules.BankAccount.Form;
 using FaraBank.NETClient.Modules.BankEnterprise;
+using FaraBank.NETClient.Modules.Currency;
 using FaraBank.NETClient.Modules.Dashboard;
 using FaraBank.NETClient.Modules.LocalizedResource;
 using FaraBank.NETClient.Pages;
@@ -19,7 +20,7 @@ using Syncfusion.Maui.Toolkit.Hosting;
 
 namespace FaraBank.NETClient;
 
-public static class MauiProgram
+public static class FaraBankProgram
 {
 	public static MauiApp CreateMauiApp() {
 		AppCulture.Apply();
@@ -74,6 +75,7 @@ public static class MauiProgram
 		});
 		builder.Services.AddSingleton<IBankAccountContract, BankAccountService>();
 		builder.Services.AddSingleton<IBankEnterpriseContract, BankEnterpriseService>();
+		builder.Services.AddSingleton<ICurrencyContract, CurrencyService>();
 
 		using var stream = FileSystem.OpenAppPackageFileAsync($"settings/{BuildConfig.Platform}/appsettings.{BuildConfig.Platform}.{BuildConfig.Environment}.json").GetAwaiter().GetResult();
 		builder.Configuration.AddJsonStream(stream);

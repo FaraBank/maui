@@ -4,6 +4,7 @@ using FaraBank.Api.Version1Public;
 using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Core;
 using FaraBank.NETClient.Modules.BankEnterprise;
+using FaraBank.NETClient.Modules.Currency;
 using FaraBank.NETClient.Primitives;
 using FaraBank.NETClient.Resources.Strings;
 using Microsoft.Extensions.Logging;
@@ -17,6 +18,7 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	private readonly ApiConfig apiConfig;
 	private readonly IBankAccountContract bankAccounts;
 	private readonly IBankEnterpriseContract bankEnterprises;
+	private readonly ICurrencyContract currencyProvider;
 	private readonly ILogger<BankAccountFormViewModel> logger;
 
 	public BankAccountFormViewModel(
@@ -24,12 +26,14 @@ public partial class BankAccountFormViewModel : ViewModelBase
 		Client api,
 		IBankAccountContract bankAccounts,
 		IBankEnterpriseContract bankEnterprises,
+		ICurrencyContract currencyProvider,
 		ILogger<BankAccountFormViewModel> logger
 	) {
 		this.api = api;
 		this.apiConfig = apiConfig;
 		this.bankAccounts = bankAccounts;
 		this.bankEnterprises = bankEnterprises;
+		this.currencyProvider = currencyProvider;
 		this.logger = logger;
 		Initialization = Initialize();
 	}
@@ -55,16 +59,13 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	public partial string IbanError { get; private set; } = string.Empty;
 
 	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(CurrencySymbol))]
-	public partial string CurrencyValue { get; set; } = string.Empty;
+	public partial IList<CurrencyPublicPortable> Currencies { get; set; } = [];
 
-	public string CurrencySymbol => CurrencyValue switch {
-		"USD" => "$",
-		"EUR" => "€",
-		"GBP" => "£",
-		"IRR" => "﷼",
-		_ => string.Empty,
-	};
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(CurrencySymbol))]
+	public partial CurrencyPublicPortable? CurrencyValue { get; set; }
+
+	public string? CurrencySymbol => CurrencyValue?.Symbol;
 
 	[ObservableProperty]
 	public partial string CurrencyError { get; private set; } = string.Empty;
@@ -74,9 +75,6 @@ public partial class BankAccountFormViewModel : ViewModelBase
 
 	[ObservableProperty]
 	public partial string HolderValue { get; set; } = string.Empty;
-
-	[ObservableProperty]
-	public partial IEnumerable<string> Currencies { get; set; } = [nameof(Currency.IRR), nameof(Currency.EUR), nameof(Currency.USD), nameof(Currency.GBP)];
 
 	[ObservableProperty]
 	public partial IEnumerable<BankEnterprisePublicPortable> BankEnterprises { get; set; } = [];
@@ -131,7 +129,7 @@ public partial class BankAccountFormViewModel : ViewModelBase
 			anyError = true;
 		}
 
-		if (!Enum.TryParse<Currency>(CurrencyValue, out var currency)) {
+		if (CurrencyValue is null) {
 			CurrencyError = AppResources.BankAccountFormCurrencyUnsupported;
 			anyError = true;
 		}
@@ -141,10 +139,10 @@ public partial class BankAccountFormViewModel : ViewModelBase
 		}
 
 		var enterprise = BankEnterprise!;
-		var created = await api.BankAccountsPOSTAsync(apiConfig.ClientID, new BankAccountOwnerInput() {
+		var created = await api.BankAccountsPOSTAsync(apiConfig.ClientID, new BankAccountPublicInput() {
 			BankEnterpriseGlobalID = enterprise.GlobalID,
 			Iban = iban!.Value,
-			Currency = currency,
+			Currency = CurrencyValue!.Key,
 			Name = NameValue,
 			Number = NumberValue,
 		});
@@ -172,8 +170,18 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	}
 
 	private async Task Initialize() {
+		await Task.WhenAll(WatchBankEnterprises(), WatchCurrencies());
+	}
+
+	private async Task WatchBankEnterprises() {
 		await foreach (var enterprises in bankEnterprises.WatchAsync()) {
 			BankEnterprises = enterprises;
+		}
+	}
+
+	private async Task WatchCurrencies() {
+		await foreach (var currencies in currencyProvider.WatchAsync()) {
+			Currencies = currencies.ToList();
 		}
 	}
 }

@@ -14,6 +14,7 @@
 		<Compile Include="..\app\Database\**\*.cs" />
 		<Compile Include="..\app\Modules\BankAccount\BankAccountEntity.cs" />
 		<Compile Include="..\app\Modules\BankEnterprise\BankEnterpriseEntity.cs" />
+		<Compile Include="..\app\Modules\Currency\CurrencyEntity.cs" />
 	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design">

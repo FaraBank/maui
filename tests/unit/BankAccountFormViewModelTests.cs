@@ -4,6 +4,7 @@ using FaraBank.NETClient.Configs;
 using FaraBank.NETClient.Modules.BankAccount;
 using FaraBank.NETClient.Modules.BankAccount.Form;
 using FaraBank.NETClient.Modules.BankEnterprise;
+using FaraBank.NETClient.Modules.Currency;
 using FaraBank.NETClient.Resources.Strings;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -25,6 +26,7 @@ public sealed class BankAccountFormViewModelTests
 			client,
 			new SavedAccounts(),
 			new EnterpriseSource(),
+			new CurrencySource(),
 			NullLogger<BankAccountFormViewModel>.Instance);
 		await viewModel.Initialization;
 	}
@@ -35,7 +37,7 @@ public sealed class BankAccountFormViewModelTests
 	[TestCase("IRR", "﷼")]
 	[TestCase("XYZ", "")]
 	public void MapsCurrencySymbols(string currency, string symbol) {
-		viewModel.CurrencyValue = currency;
+		viewModel.CurrencyValue = new CurrencyPublicPortable { Key = currency, Symbol = symbol };
 
 		Assert.That(viewModel.CurrencySymbol, Is.EqualTo(symbol));
 	}
@@ -71,7 +73,7 @@ public sealed class BankAccountFormViewModelTests
 	[Test]
 	public async Task SubmitRequiresABank() {
 		viewModel.IbanValue = ValidIban;
-		viewModel.CurrencyValue = "IRR";
+		viewModel.CurrencyValue = Currency("IRR");
 
 		await viewModel.SubmitFormCommand.ExecuteAsync(null);
 
@@ -83,7 +85,7 @@ public sealed class BankAccountFormViewModelTests
 	public async Task SubmitRequiresASupportedIban() {
 		viewModel.BankEnterprise = new BankEnterprisePublicPortable { Name = "Mellat", GlobalID = Guid.NewGuid() };
 		viewModel.IbanValue = "not-an-iban";
-		viewModel.CurrencyValue = "IRR";
+		viewModel.CurrencyValue = Currency("IRR");
 
 		await viewModel.SubmitFormCommand.ExecuteAsync(null);
 
@@ -97,7 +99,6 @@ public sealed class BankAccountFormViewModelTests
 	public async Task SubmitRequiresAKnownCurrency() {
 		viewModel.BankEnterprise = new BankEnterprisePublicPortable { Name = "Mellat", GlobalID = Guid.NewGuid() };
 		viewModel.IbanValue = ValidIban;
-		viewModel.CurrencyValue = "XYZ";
 
 		await viewModel.SubmitFormCommand.ExecuteAsync(null);
 
@@ -109,7 +110,6 @@ public sealed class BankAccountFormViewModelTests
 	[Test]
 	public async Task SubmitReportsEveryInvalidField() {
 		viewModel.IbanValue = "bad";
-		viewModel.CurrencyValue = "NOPE";
 
 		await viewModel.SubmitFormCommand.ExecuteAsync(null);
 
@@ -121,11 +121,25 @@ public sealed class BankAccountFormViewModelTests
 
 	private string[] Names() => viewModel.FilteredBankEnterprises.Select(enterprise => enterprise.Name).ToArray();
 
+	private static CurrencyPublicPortable Currency(string key) => new() { Key = key };
+
 	private sealed class SavedAccounts : IBankAccountContract
 	{
 		public Task SaveAsync(BankAccountEntity entity, CancellationToken cancellationToken = default) => Task.CompletedTask;
 
 		public Task<IReadOnlyList<BankAccountEntity>> ListAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<BankAccountEntity>>([]);
+	}
+
+	private sealed class CurrencySource : ICurrencyContract
+	{
+		public Task<IEnumerable<CurrencyPublicPortable>> ListAsync(CancellationToken cancellationToken = default) {
+			return Task.FromResult<IEnumerable<CurrencyPublicPortable>>([]);
+		}
+
+		public async IAsyncEnumerable<IEnumerable<CurrencyPublicPortable>> WatchAsync([EnumeratorCancellation] CancellationToken cancellationToken = default) {
+			yield return [];
+			await Task.CompletedTask;
+		}
 	}
 
 	private sealed class EnterpriseSource : IBankEnterpriseContract

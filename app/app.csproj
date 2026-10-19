@@ -149,39 +149,39 @@
 		</PackageReference>
 	</ItemGroup>
 	<ItemGroup>
-	  <Compile Update="Modules\Authenticate\AuthenticatePage.xaml.cs">
-	    <DependentUpon>AuthenticatePage.xaml</DependentUpon>
-	  </Compile>
-	  <Compile Update="Modules\Dashboard\DashboardPage.xaml.cs">
-	    <DependentUpon>DashboardPage.xaml</DependentUpon>
-	  </Compile>
-	  <Compile Update="Pages\ProcessingPage.xaml.cs">
-	    <DependentUpon>ProcessingPage.xaml</DependentUpon>
-	  </Compile>
+		<Compile Update="Modules\Authenticate\AuthenticatePage.xaml.cs">
+			<DependentUpon>AuthenticatePage.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Modules\Dashboard\DashboardPage.xaml.cs">
+			<DependentUpon>DashboardPage.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Pages\ProcessingPage.xaml.cs">
+			<DependentUpon>ProcessingPage.xaml</DependentUpon>
+		</Compile>
 	</ItemGroup>
 	<ItemGroup>
-	  <MauiXaml Update="Modules\Dashboard\DashboardPage.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
-	  <MauiXaml Update="Pages\ProcessingPage.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
+		<MauiXaml Update="Modules\Dashboard\DashboardPage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Pages\ProcessingPage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
 	</ItemGroup>
 	<PropertyGroup>
-		<OpenApiUrl>http://localhost:10010/swagger/Version1Public/swagger.json</OpenApiUrl>
+		<OpenApiUrl>$(FB_API_URL)/swagger/Version1Public/swagger.json</OpenApiUrl>
 		<OpenApiJson>$(MSBuildProjectDirectory)/../assets/Version1Public.json</OpenApiJson>
 		<ApiClientFile>$(MSBuildProjectDirectory)/gen/Version1Public.cs</ApiClientFile>
 		<ApiClientNamespace>FaraBank.Api.Version1Public</ApiClientNamespace>
 	</PropertyGroup>
-	<Target Name="DownloadOpenApi">
+	<Target Name="GetApiJson">
 		<DownloadFile SourceUrl="$(OpenApiUrl)" DestinationFolder="$(MSBuildProjectDirectory)/../assets" DestinationFileName="$(OpenApiJson)" />
 	</Target>
-
-	<Target Name="GenerateApiClient">
+	<Target Name="BuildApiClient">
 		<MakeDir Directories="$(MSBuildProjectDirectory)/gen" />
 		<Exec Command="dotnet tool restore" />
 		<Exec Command="dotnet tool run nswag openapi2csclient /input:&quot;$(OpenApiJson)&quot; /output:&quot;$(ApiClientFile)&quot; /namespace:&quot;$(ApiClientNamespace)&quot; /JsonLibrary:SystemTextJson" />
 	</Target>
+	<Target Name="RebuildApiClient" DependsOnTargets="GetApiJson;BuildApiClient" />
 	<UsingTask TaskName="GenerateBuildConfig" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
 
 		<ParameterGroup>
@@ -195,7 +195,8 @@
 		<Task>
 			<Using Namespace="System.IO" />
 
-			<Code Type="Fragment" Language="C#"><![CDATA[
+			<Code Type="Fragment" Language="C#">
+				<![CDATA[
 				var content = $@"namespace FaraBank.NETClient;
 
 public static class BuildConfig
@@ -209,7 +210,8 @@ public static class BuildConfig
 }}";
 
 				File.WriteAllText(FilePath, content);
-			]]></Code>
+			]]>
+			</Code>
 		</Task>
 	</UsingTask>
 

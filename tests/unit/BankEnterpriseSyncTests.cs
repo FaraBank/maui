@@ -94,7 +94,7 @@ public sealed class BankEnterpriseSyncTests
 	}
 
 	[Test]
-	public async Task ResetsOrderIndexAndKeepsCreated() {
+	public async Task StoresOrderIndexAndKeepsCreated() {
 		var id = Guid.NewGuid();
 		var created = Instant.FromUnixTimeMilliseconds(50);
 		await using (var context = factory.CreateDbContext()) {
@@ -111,11 +111,11 @@ public sealed class BankEnterpriseSyncTests
 			await context.SaveChangesAsync();
 		}
 
-		await service.SyncAsync([Enterprise(id, "Old", "OLD", "keep")], CancellationToken.None);
+		await service.SyncAsync([Enterprise(id, "Old", "OLD", "keep", 4)], CancellationToken.None);
 
 		var stored = await StoredAsync();
 		Assert.That(stored, Has.Count.EqualTo(1));
-		Assert.That(stored[0].OrderIndex, Is.EqualTo(0));
+		Assert.That(stored[0].OrderIndex, Is.EqualTo(4));
 		Assert.That(stored[0].Created, Is.EqualTo(created));
 		Assert.That(stored[0].Logo, Is.EqualTo("keep"));
 	}
@@ -125,11 +125,12 @@ public sealed class BankEnterpriseSyncTests
 		return await context.BankEnterprises.OrderBy(enterprise => enterprise.Name).ToListAsync();
 	}
 
-	private static BankEnterprisePublicPortable Enterprise(Guid id, string name, string bic, string? logo) => new() {
+	private static BankEnterprisePublicPortable Enterprise(Guid id, string name, string bic, string? logo, int orderIndex = 0) => new() {
 		GlobalID = id,
 		Name = name,
 		Bic = bic,
 		Logo = logo,
+		OrderIndex = orderIndex,
 	};
 
 	private sealed class FakeAuth : IAuthContract

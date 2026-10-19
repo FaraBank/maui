@@ -6,7 +6,9 @@ public class Client
 
 	public int EnterpriseReads { get; private set; }
 
-	public Task<BankAccountOwnerPortable> BankAccountsPOSTAsync(string clientId, BankAccountOwnerInput body, CancellationToken cancellationToken = default) {
+	public int CurrencyReads { get; private set; }
+
+	public Task<BankAccountPublicPortable> BankAccountsPOSTAsync(string clientId, BankAccountPublicInput body, CancellationToken cancellationToken = default) {
 		BankAccountPosts++;
 		throw new InvalidOperationException("Bank account API was called.");
 	}
@@ -15,28 +17,33 @@ public class Client
 		EnterpriseReads++;
 		return Task.FromResult<ICollection<BankEnterprisePublicPortable>>([]);
 	}
+
+	public Task<ICollection<CurrencyPublicPortable>> CurrenciesAsync(string clientId, CancellationToken cancellationToken) {
+		CurrencyReads++;
+		return Task.FromResult<ICollection<CurrencyPublicPortable>>([]);
+	}
 }
 
-public class BankAccountOwnerInput
+public class BankAccountPublicInput
 {
 	public Guid BankEnterpriseGlobalID { get; set; }
 
 	public string? Iban { get; set; }
 
-	public Currency Currency { get; set; }
+	public string? Currency { get; set; }
 
 	public string? Name { get; set; }
 
 	public string? Number { get; set; }
 }
 
-public class BankAccountOwnerPortable
+public class BankAccountPublicPortable
 {
 	public Guid GlobalID { get; set; }
 
 	public bool SyncForced { get; set; }
 
-	public Currency Currency { get; set; }
+	public string Currency { get; set; } = string.Empty;
 
 	public string? Name { get; set; }
 
@@ -62,14 +69,21 @@ public class BankEnterprisePublicPortable
 	public string Bic { get; set; } = string.Empty;
 
 	public string? Logo { get; set; }
+
+	public int OrderIndex { get; set; }
 }
 
-public enum Currency
+public class CurrencyPublicPortable
 {
-	IRR,
-	USD,
-	EUR,
-	GBP,
+	public Guid GlobalID { get; set; }
+
+	public string Name { get; set; } = string.Empty;
+
+	public string Key { get; set; } = string.Empty;
+
+	public string Symbol { get; set; } = string.Empty;
+
+	public int OrderIndex { get; set; }
 }
 
 public class LoggedInUser;

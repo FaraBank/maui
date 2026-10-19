@@ -56,6 +56,10 @@
 		<Compile Include="..\..\app\Modules\BankEnterprise\BankEnterpriseService.cs" Link="App\Modules\BankEnterprise\BankEnterpriseService.cs" />
 		<Compile Include="..\..\app\Modules\BankEnterprise\BankEnterpriseUtility.cs" Link="App\Modules\BankEnterprise\BankEnterpriseUtility.cs" />
 		<Compile Include="..\..\app\Modules\BankEnterprise\IBankEnterpriseContract.cs" Link="App\Modules\BankEnterprise\IBankEnterpriseContract.cs" />
+		<Compile Include="..\..\app\Modules\Currency\CurrencyEntity.cs" Link="App\Modules\Currency\CurrencyEntity.cs" />
+		<Compile Include="..\..\app\Modules\Currency\CurrencyService.cs" Link="App\Modules\Currency\CurrencyService.cs" />
+		<Compile Include="..\..\app\Modules\Currency\CurrencyUtility.cs" Link="App\Modules\Currency\CurrencyUtility.cs" />
+		<Compile Include="..\..\app\Modules\Currency\ICurrencyContract.cs" Link="App\Modules\Currency\ICurrencyContract.cs" />
 		<Compile Include="..\..\app\Resources\Strings\AppResources.cs" Link="App\Resources\Strings\AppResources.cs" />
 		<EmbeddedResource Include="..\..\app\Resources\Strings\AppResources.resx" Link="App\Resources\Strings\AppResources.resx">
 			<ManifestResourceName>FaraBank.NETClient.Resources.Strings.AppResources</ManifestResourceName>

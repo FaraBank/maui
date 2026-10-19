@@ -1,5 +1,6 @@
 using FaraBank.NETClient.Modules.BankAccount;
 using FaraBank.NETClient.Modules.BankEnterprise;
+using FaraBank.NETClient.Modules.Currency;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using NodaTime;
@@ -19,6 +20,8 @@ public class AppDbContext : DbContext
 
 	public DbSet<BankEnterpriseEntity> BankEnterprises => this.Set<BankEnterpriseEntity>();
 
+	public DbSet<CurrencyEntity> Currencies => this.Set<CurrencyEntity>();
+
 	protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) {
 		configurationBuilder.Properties<Instant>().HaveConversion<InstantConverter>();
 		configurationBuilder.Properties<Instant?>().HaveConversion<NullableInstantConverter>();
@@ -27,6 +30,7 @@ public class AppDbContext : DbContext
 	protected override void OnModelCreating(ModelBuilder modelBuilder) {
 		modelBuilder.Entity<BankAccountEntity>().HasIndex(account => account.GlobalID).IsUnique();
 		modelBuilder.Entity<BankEnterpriseEntity>().HasIndex(enterprise => enterprise.GlobalID).IsUnique();
+		modelBuilder.Entity<CurrencyEntity>().HasIndex(currency => currency.GlobalID).IsUnique();
 	}
 
 	internal sealed class InstantConverter : ValueConverter<Instant, long>

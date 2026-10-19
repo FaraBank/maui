@@ -2,11 +2,11 @@
   "openapi": "3.0.4",
   "info": {
     "title": "FaraBank Version 1 for Public",
-    "description": "Built at [**Tuesday, 22 September 2026 14:25:33 (UTC)**]. Build hash: [***Unavailable***], Commit hash: [***Unavailable***].",
+    "description": "Built at [**Monday, 19 October 2026 09:02:06 (UTC)**]. Build hash: [***Unavailable***], Commit hash: [***Unavailable***].",
     "version": "v1/Public"
   },
   "paths": {
-    "/v1/Public/BankAccounts/{id}": {
+    "/v1/Public/BankAccounts/{globalId}": {
       "get": {
         "tags": [
           "BankAccountsPublic"
@@ -14,12 +14,12 @@
         "summary": " (Auth policies: AuthorizationPermissionAttribute;PublicBankAccountRead)",
         "parameters": [
           {
-            "name": "id",
+            "name": "globalId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string",
+              "format": "uuid"
             }
           },
           {
@@ -37,17 +37,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/BankAccountOwnerPortable"
+                  "$ref": "#/components/schemas/BankAccountPublicPortable"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BankAccountOwnerPortable"
+                  "$ref": "#/components/schemas/BankAccountPublicPortable"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BankAccountOwnerPortable"
+                  "$ref": "#/components/schemas/BankAccountPublicPortable"
                 }
               }
             }
@@ -88,17 +88,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/BankAccountOwnerInput"
+                "$ref": "#/components/schemas/BankAccountPublicInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/BankAccountOwnerInput"
+                "$ref": "#/components/schemas/BankAccountPublicInput"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/BankAccountOwnerInput"
+                "$ref": "#/components/schemas/BankAccountPublicInput"
               }
             }
           }
@@ -109,17 +109,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/BankAccountOwnerPortable"
+                  "$ref": "#/components/schemas/BankAccountPublicPortable"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BankAccountOwnerPortable"
+                  "$ref": "#/components/schemas/BankAccountPublicPortable"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BankAccountOwnerPortable"
+                  "$ref": "#/components/schemas/BankAccountPublicPortable"
                 }
               }
             }
@@ -197,6 +197,68 @@
           {
             "oauth2": [
               "AuthorizationPermissionAttribute;PublicBankEnterpriseRead"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/Public/Currencies": {
+      "get": {
+        "tags": [
+          "CurrenciesPublic"
+        ],
+        "summary": " (Auth policies: AuthorizationPermissionAttribute;PublicCurrenciesRead)",
+        "parameters": [
+          {
+            "name": "X-FB-CLIENT",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "default": "SWAGGER#1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CurrencyPublicPortable"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CurrencyPublicPortable"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CurrencyPublicPortable"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "AuthorizationPermissionAttribute;PublicCurrenciesRead"
             ]
           }
         ]
@@ -375,12 +437,18 @@
   },
   "components": {
     "schemas": {
-      "BankAccountOwnerInput": {
+      "BankAccountPublicInput": {
         "type": "object",
         "properties": {
           "globalID": {
             "type": "string",
             "description": "Unique identifier for the bank account.",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ownerGlobalID": {
+            "type": "string",
+            "description": ".",
             "format": "uuid",
             "nullable": true
           },
@@ -410,13 +478,15 @@
             "format": "uuid"
           },
           "currency": {
-            "$ref": "#/components/schemas/Currency"
+            "type": "string",
+            "description": "Currency of Account.",
+            "nullable": true
           }
         },
         "additionalProperties": false,
         "description": "Used to create new Bank object."
       },
-      "BankAccountOwnerPortable": {
+      "BankAccountPublicPortable": {
         "type": "object",
         "properties": {
           "globalID": {
@@ -433,7 +503,8 @@
             "$ref": "#/components/schemas/Instant"
           },
           "currency": {
-            "$ref": "#/components/schemas/Currency"
+            "type": "string",
+            "nullable": true
           },
           "name": {
             "type": "string",
@@ -487,18 +558,39 @@
           "logo": {
             "type": "string",
             "nullable": true
+          },
+          "orderIndex": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false
       },
-      "Currency": {
-        "enum": [
-          "IRR",
-          "USD",
-          "EUR",
-          "GBP"
-        ],
-        "type": "string"
+      "CurrencyPublicPortable": {
+        "type": "object",
+        "properties": {
+          "globalID": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "key": {
+            "type": "string",
+            "nullable": true
+          },
+          "symbol": {
+            "type": "string",
+            "nullable": true
+          },
+          "orderIndex": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
       },
       "FilePublicPortable": {
         "type": "object",
@@ -584,8 +676,8 @@
         "type": "oauth2",
         "flows": {
           "authorizationCode": {
-            "authorizationUrl": "http://localhost:19999/realms/fb/protocol/openid-connect/auth",
-            "tokenUrl": "http://localhost:19999/realms/fb/protocol/openid-connect/token",
+            "authorizationUrl": "https://winauth.farabank.app/realms/fb/protocol/openid-connect/auth",
+            "tokenUrl": "https://winauth.farabank.app/realms/fb/protocol/openid-connect/token",
             "scopes": {
               "openid": "OpenID Connect",
               "profile": "User Profile",
@@ -611,6 +703,9 @@
     },
     {
       "name": "BankEnterprisePublic"
+    },
+    {
+      "name": "CurrenciesPublic"
     },
     {
       "name": "CurrentPublic"
