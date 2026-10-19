@@ -53,7 +53,7 @@
 			</inputLayout:SfTextInputLayout>
 			<expander:SfExpander IsExpanded="False" HeaderIconPosition="End">
 				<expander:SfExpander.Header>
-					<Label Text="{x:Static strings:AppResources.BankAccountFormOptionalDetails}" AutomationId="OptionalDetails" Margin="10" VerticalOptions="Center" />
+					<Label Text="{x:Static strings:AppResources.BankAccountFormOptionalDetails}" AutomationId="OptionalDetails" Margin="10" VerticalOptions="Center" InputTransparent="True" />
 				</expander:SfExpander.Header>
 				<expander:SfExpander.Content>
 					<VerticalStackLayout Spacing="10" Padding="5">
@@ -76,16 +76,21 @@
 							       VerticalOptions="Center"
 							       WidthRequest="10" />
 							</inputLayout:SfTextInputLayout.LeadingView>
-							<Entry AutomationId="Balance"
-						       Text="{Binding BalanceValue}"
-						       Keyboard="Numeric"
-						       TextChanged="OnBalanceTextChanged" />
+							<Grid>
+								<Entry AutomationId="Balance"
+								       Text="{Binding BalanceValue}"
+								       Keyboard="Numeric"
+								       TextChanged="OnBalanceTextChanged" />
+								<Label x:Name="BalanceCursor"
+								       AutomationId="BalanceCursor"
+								       AutomationProperties.IsInAccessibleTree="True"
+								       TextColor="Transparent"
+								       BackgroundColor="Transparent"
+								       HorizontalOptions="Fill"
+								       VerticalOptions="Fill"
+								       InputTransparent="True" />
+							</Grid>
 						</inputLayout:SfTextInputLayout>
-						<Label x:Name="BalanceCursor"
-						       AutomationId="BalanceCursor"
-						       TextColor="Transparent"
-						       HeightRequest="1"
-						       InputTransparent="True" />
 					</VerticalStackLayout>
 				</expander:SfExpander.Content>
 			</expander:SfExpander>

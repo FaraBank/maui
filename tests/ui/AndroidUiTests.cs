@@ -14,9 +14,11 @@ public sealed class AndroidUiTests
 {
 	private const string ValidIban = "IR82 0540 1026 8002 0817 9090 02";
 
-	private const string AppPackage = "app.farabank.net";
+	private const string AppPackage = "no1.farabank.net";
 
 	private static AppiumLocalService? service;
+
+	private static string? deviceSerial;
 
 	private AndroidDriver? driver;
 
@@ -25,7 +27,8 @@ public sealed class AndroidUiTests
 		var sdk = FindSdk();
 		var jdk = FindJdk();
 		var apk = FindApk();
-		if (sdk is null || jdk is null || apk is null || !EmulatorIsRunning(sdk)) {
+		deviceSerial = sdk is null ? null : FindEmulator(sdk);
+		if (sdk is null || jdk is null || apk is null || deviceSerial is null) {
 			Assert.Ignore("UI tests need a running Android emulator, the Android SDK, a JDK, and a signed android-x64 debug apk.");
 		}
 
@@ -91,8 +94,7 @@ public sealed class AndroidUiTests
 	public void BalanceTypingFormatsAndKeepsTheCaret() {
 		Launch("signed-in");
 		OpenForm();
-		WaitForId("OptionalDetails").Click();
-		Reveal("Balance");
+		OpenOptionalDetails();
 		var balance = WaitForId("Balance");
 		balance.Click();
 		balance.SendKeys("1234");
@@ -118,8 +120,7 @@ public sealed class AndroidUiTests
 		driver!.FindElement(By.XPath("//*[@text='Mellat']")).Click();
 
 		Assert.That(WaitForId("Bank").Text, Does.Contain("Mellat"));
-		WaitForId("OptionalDetails").Click();
-		Reveal("Balance");
+		OpenOptionalDetails();
 		var balance = WaitForId("Balance");
 		balance.Click();
 		balance.SendKeys("1234");
@@ -147,7 +148,7 @@ public sealed class AndroidUiTests
 			DeviceName = "Android Emulator",
 		};
 		options.App = apk;
-		options.AddAdditionalAppiumOption("udid", "emulator-5554");
+		options.AddAdditionalAppiumOption("udid", deviceSerial);
 		options.AddAdditionalAppiumOption("systemPort", 18100);
 		options.AddAdditionalAppiumOption("optionalIntentArguments", $"--es uiTest {mode}");
 		options.AddAdditionalAppiumOption("autoGrantPermissions", true);
@@ -165,7 +166,7 @@ public sealed class AndroidUiTests
 	private static void Key(int code) {
 		var sdk = FindSdk() ?? throw new InvalidOperationException("Android SDK was not found.");
 		var adb = Path.Combine(sdk, "platform-tools", "adb.exe");
-		using var process = Process.Start(new ProcessStartInfo(adb, $"-s emulator-5554 shell input keyevent {code}") {
+		using var process = Process.Start(new ProcessStartInfo(adb, $"-s {deviceSerial} shell input keyevent {code}") {
 			RedirectStandardOutput = true,
 			RedirectStandardError = true,
 			UseShellExecute = false,
@@ -187,12 +188,14 @@ public sealed class AndroidUiTests
 	}
 
 	private void TypeIban(string value) {
+		HideKeyboard();
 		var iban = WaitForId("Iban");
 		iban.Click();
 		iban.SendKeys(value);
 	}
 
 	private void ReplaceIban(string value) {
+		HideKeyboard();
 		var iban = WaitForId("Iban");
 		iban.Click();
 		iban.Clear();
@@ -200,12 +203,58 @@ public sealed class AndroidUiTests
 	}
 
 	private void BlurIban() {
-		if (Count("Name") == 0) {
-			WaitForId("OptionalDetails").Click();
+		OpenOptionalDetails();
+		WaitForId("Iban").Click();
+		HideKeyboard();
+		Reveal("Name");
+		WaitForId("Name").Click();
+	}
+
+	private void OpenOptionalDetails() {
+		HideKeyboard();
+		if (Count("Name") > 0) {
+			return;
 		}
 
-		WaitForId("Iban").Click();
-		WaitForId("Name").Click();
+		Reveal("Name");
+		if (Count("Name") > 0) {
+			return;
+		}
+
+		var header = WaitForId("OptionalDetails");
+		header.Click();
+		if (Appears("Name")) {
+			return;
+		}
+
+		Tap(header);
+		NewWait().Until(_ => Count("Name") > 0);
+	}
+
+	private bool Appears(string automationId) {
+		try {
+			var wait = new WebDriverWait(driver!, TimeSpan.FromSeconds(3)) {
+				PollingInterval = TimeSpan.FromMilliseconds(200),
+			};
+			wait.IgnoreExceptionTypes(typeof(NoSuchElementException), typeof(StaleElementReferenceException));
+			wait.Until(_ => Count(automationId) > 0);
+			return true;
+		} catch (WebDriverTimeoutException) {
+			return false;
+		}
+	}
+
+	private void Tap(IWebElement element) {
+		var location = element.Location;
+		var size = element.Size;
+		Tap(location.X + (size.Width / 2), location.Y + (size.Height / 2));
+	}
+
+	private void Tap(int x, int y) {
+		driver!.ExecuteScript("mobile: clickGesture", new Dictionary<string, object> {
+			["x"] = x,
+			["y"] = y,
+		});
 	}
 
 	private void WaitUntilBalance(string text, string cursor) {
@@ -227,6 +276,7 @@ public sealed class AndroidUiTests
 	}
 
 	private IWebElement WaitForId(string automationId) {
+		Reveal(automationId);
 		return NewWait().Until(d => d.FindElement(Mark(automationId)));
 	}
 
@@ -275,19 +325,24 @@ public sealed class AndroidUiTests
 		return candidates.FirstOrDefault(candidate => !string.IsNullOrWhiteSpace(candidate) && File.Exists(Path.Combine(candidate, "platform-tools", "adb.exe")));
 	}
 
-	private static bool EmulatorIsRunning(string sdk) {
+	private static string? FindEmulator(string sdk) {
 		var adb = Path.Combine(sdk, "platform-tools", "adb.exe");
 		using var process = Process.Start(new ProcessStartInfo(adb, "devices") {
 			RedirectStandardOutput = true,
 			UseShellExecute = false,
 		});
 		if (process is null) {
-			return false;
+			return null;
 		}
 
 		var output = process.StandardOutput.ReadToEnd();
 		process.WaitForExit();
-		return output.Contains("emulator-5554\tdevice", StringComparison.Ordinal);
+		var serials = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+			.Select(line => line.Split('\t', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+			.Where(parts => parts.Length == 2 && parts[1] == "device" && parts[0].StartsWith("emulator-", StringComparison.Ordinal))
+			.Select(parts => parts[0])
+			.ToList();
+		return serials.FirstOrDefault(serial => serial == "emulator-5554") ?? serials.FirstOrDefault();
 	}
 
 	private static string? FindApk() {
@@ -305,10 +360,8 @@ public sealed class AndroidUiTests
 			return null;
 		}
 
-		var apks = Directory.EnumerateFiles(root, "*-Signed.apk", SearchOption.AllDirectories).ToList();
-		return apks.Where(path => path.Contains($"{Path.DirectorySeparatorChar}android-x64{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
+		return Directory.EnumerateFiles(root, "*-Signed.apk", SearchOption.AllDirectories)
 			.OrderByDescending(File.GetLastWriteTimeUtc)
-			.FirstOrDefault()
-			?? apks.OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
+			.FirstOrDefault();
 	}
 }
