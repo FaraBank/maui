@@ -11,7 +11,6 @@ public class BankAccountService(IDbContextFactory<AppDbContext> contexts) : IBan
 		}
 
 		await using var context = await contexts.CreateDbContextAsync(cancellationToken);
-		await DatabaseSchema.MigrateAsync(context, cancellationToken);
 		var existing = await context.BankAccounts.SingleOrDefaultAsync(account => account.GlobalID == entity.GlobalID, cancellationToken);
 		if (existing is null) {
 			context.BankAccounts.Add(entity);
@@ -26,7 +25,6 @@ public class BankAccountService(IDbContextFactory<AppDbContext> contexts) : IBan
 
 	async Task<IReadOnlyList<BankAccountEntity>> IBankAccountContract.ListAsync(CancellationToken cancellationToken) {
 		await using var context = await contexts.CreateDbContextAsync(cancellationToken);
-		await DatabaseSchema.MigrateAsync(context, cancellationToken);
 		return await context.BankAccounts.OrderByDescending(account => account.Updated).ToListAsync(cancellationToken);
 	}
 }

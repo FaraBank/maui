@@ -12,20 +12,20 @@ public class CurrencyService(IDbContextFactory<AppDbContext> contexts, Client ap
 {
 	async Task<IEnumerable<CurrencyPublicPortable>> ICurrencyContract.ListAsync(CancellationToken cancellationToken) {
 		await using var context = await contexts.CreateDbContextAsync(cancellationToken);
-		await DatabaseSchema.MigrateAsync(context, cancellationToken);
 		return (await context.Currencies.OrderBy(currency => currency.OrderIndex).ToListAsync(cancellationToken)).Select(CurrencyUtility.Portable);
 	}
 
 	async IAsyncEnumerable<IEnumerable<CurrencyPublicPortable>> ICurrencyContract.WatchAsync([EnumeratorCancellation] CancellationToken cancellationToken) {
 		var currencyProvider = (this as ICurrencyContract)!;
-		yield return await currencyProvider.ListAsync(cancellationToken);
+		var dbRecords = await currencyProvider.ListAsync(cancellationToken);
+		yield return dbRecords;
 		var remote = await authProvider.Call(async (x) => await api.CurrenciesAsync(apiConfig.ClientID, x), cancellationToken);
-		yield return (await SyncAsync(remote, cancellationToken)).Select(CurrencyUtility.Portable);
+		var apiRecords = (await SyncAsync(remote, cancellationToken)).Select(CurrencyUtility.Portable);
+		yield return apiRecords;
 	}
 
 	internal async Task<IReadOnlyList<CurrencyEntity>> SyncAsync(IEnumerable<CurrencyPublicPortable> enterprises, CancellationToken cancellationToken) {
 		await using var context = await contexts.CreateDbContextAsync(cancellationToken);
-		await DatabaseSchema.MigrateAsync(context, cancellationToken);
 		var now = SystemClock.Instance.GetCurrentInstant();
 		var incoming = enterprises.Where(enterprise => enterprise.GlobalID != Guid.Empty).ToList();
 		var incomingIds = incoming.Select(enterprise => enterprise.GlobalID).ToHashSet();
@@ -42,6 +42,7 @@ public class CurrencyService(IDbContextFactory<AppDbContext> contexts, Client ap
 				byGlobalId.Add(portable.GlobalID, entity);
 			}
 
+			entity.Flag = portable.Flag;
 			entity.Name = portable.Name;
 			entity.Key = portable.Key;
 			entity.Symbol = portable.Symbol;

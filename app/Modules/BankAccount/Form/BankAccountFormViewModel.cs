@@ -59,11 +59,19 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	public partial string IbanError { get; private set; } = string.Empty;
 
 	[ObservableProperty]
-	public partial IList<CurrencyPublicPortable> Currencies { get; set; } = [];
+	[NotifyPropertyChangedFor(nameof(SelectedCurrency))]
+	public partial IList<CurrencyChoice> Currencies { get; set; } = [];
 
 	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(CurrencySymbol))]
+	[NotifyPropertyChangedFor(nameof(SelectedCurrency))]
 	public partial CurrencyPublicPortable? CurrencyValue { get; set; }
+
+	public CurrencyChoice? SelectedCurrency
+	{
+		get => CurrencyValue is null ? null : Currencies.FirstOrDefault(choice => choice.Currency.Key == CurrencyValue.Key);
+		set => CurrencyValue = value?.Currency;
+	}
 
 	public string? CurrencySymbol => CurrencyValue?.Symbol;
 
@@ -181,7 +189,7 @@ public partial class BankAccountFormViewModel : ViewModelBase
 
 	private async Task WatchCurrencies() {
 		await foreach (var currencies in currencyProvider.WatchAsync()) {
-			Currencies = currencies.ToList();
+			Currencies = currencies.Select(currency => new CurrencyChoice(currency)).ToList();
 		}
 	}
 }

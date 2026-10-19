@@ -12,7 +12,6 @@ public class BankEnterpriseService(IDbContextFactory<AppDbContext> contexts, Cli
 {
 	async Task<IEnumerable<BankEnterprisePublicPortable>> IBankEnterpriseContract.ListAsync(CancellationToken cancellationToken) {
 		await using var context = await contexts.CreateDbContextAsync(cancellationToken);
-		await DatabaseSchema.MigrateAsync(context, cancellationToken);
 		return (await context.BankEnterprises.OrderBy(enterprise => enterprise.OrderIndex).ToListAsync(cancellationToken)).Select(BankEnterpriseUtility.Portable);
 	}
 
@@ -25,7 +24,6 @@ public class BankEnterpriseService(IDbContextFactory<AppDbContext> contexts, Cli
 
 	internal async Task<IReadOnlyList<BankEnterpriseEntity>> SyncAsync(IEnumerable<BankEnterprisePublicPortable> enterprises, CancellationToken cancellationToken) {
 		await using var context = await contexts.CreateDbContextAsync(cancellationToken);
-		await DatabaseSchema.MigrateAsync(context, cancellationToken);
 		var now = SystemClock.Instance.GetCurrentInstant();
 		var incoming = enterprises.Where(enterprise => enterprise.GlobalID != Guid.Empty).ToList();
 		var incomingIds = incoming.Select(enterprise => enterprise.GlobalID).ToHashSet();

@@ -25,6 +25,8 @@ public sealed class BankEnterpriseSyncTests
 		factory = new TestDb(path);
 		client = new Client();
 		service = new BankEnterpriseService(factory, client, new FakeAuth(), new ApiConfig("client"));
+		using var context = factory.CreateDbContext();
+		DatabaseSchema.MigrateAsync(context).GetAwaiter().GetResult();
 	}
 
 	[TearDown]
@@ -96,9 +98,8 @@ public sealed class BankEnterpriseSyncTests
 	[Test]
 	public async Task StoresOrderIndexAndKeepsCreated() {
 		var id = Guid.NewGuid();
-		var created = Instant.FromUnixTimeMilliseconds(50);
+		var created = NodaTime.Instant.FromUnixTimeMilliseconds(50);
 		await using (var context = factory.CreateDbContext()) {
-			await DatabaseSchema.MigrateAsync(context);
 			context.BankEnterprises.Add(new BankEnterpriseEntity {
 				GlobalID = id,
 				Name = "Old",

@@ -82,9 +82,14 @@ public static class FaraBankProgram
 		builder.Services.AddSingleton(builder.Configuration.GetSection("Auth").Get<AuthConfig>() ?? throw new InvalidOperationException("Auth section returns empty configuration"));
 		var apiConfig = builder.Configuration.GetSection("Api").Get<ApiConfig>() ?? throw new InvalidOperationException("Api section returns empty configuration");
 		builder.Services.AddSingleton(apiConfig);
-		builder.Services.AddHttpClient(nameof(Client)).AddHttpMessageHandler<AuthHandler>().AddTypedClient<Client>(http => new Client(apiConfig.BaseUrl, http));
+		builder.Services.AddHttpClient(nameof(Client)).AddHttpMessageHandler<AuthHandler>().AddTypedClient<Client>(http => new Client(apiConfig.BaseUrl, http) {
+			AcceptLanguage = apiConfig.Language,
+		});
 
-		return builder.Build();
+		var app = builder.Build();
+		using var context = app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext();
+		DatabaseSchema.MigrateAsync(context).GetAwaiter().GetResult();
+		return app;
 #pragma warning restore CA1416
 	}
 }

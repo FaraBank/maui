@@ -17,6 +17,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="dbup-sqlite" />
 		<PackageReference Include="CommunityToolkit.Mvvm" />
 		<PackageReference Include="coverlet.collector" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
@@ -39,6 +40,7 @@
 
 	<ItemGroup>
 		<Compile Include="..\..\app\Configs\ApiConfig.cs" Link="App\Configs\ApiConfig.cs" />
+		<Compile Include="..\..\app\Configs\AcceptLanguageHeader.cs" Link="App\Configs\AcceptLanguageHeader.cs" />
 		<Compile Include="..\..\app\Core\ViewModelBase.cs" Link="App\Core\ViewModelBase.cs" />
 		<Compile Include="..\..\app\Database\**\*.cs" Link="App\Database\%(RecursiveDir)%(Filename)%(Extension)" />
 		<Compile Include="..\..\app\Modules\Authenticate\AuthRules.cs" Link="App\Modules\Authenticate\AuthRules.cs" />
@@ -59,6 +61,7 @@
 		<Compile Include="..\..\app\Modules\Currency\CurrencyEntity.cs" Link="App\Modules\Currency\CurrencyEntity.cs" />
 		<Compile Include="..\..\app\Modules\Currency\CurrencyService.cs" Link="App\Modules\Currency\CurrencyService.cs" />
 		<Compile Include="..\..\app\Modules\Currency\CurrencyUtility.cs" Link="App\Modules\Currency\CurrencyUtility.cs" />
+		<Compile Include="..\..\app\Modules\Currency\CurrencyChoice.cs" Link="App\Modules\Currency\CurrencyChoice.cs" />
 		<Compile Include="..\..\app\Modules\Currency\ICurrencyContract.cs" Link="App\Modules\Currency\ICurrencyContract.cs" />
 		<Compile Include="..\..\app\Resources\Strings\AppResources.cs" Link="App\Resources\Strings\AppResources.cs" />
 		<EmbeddedResource Include="..\..\app\Resources\Strings\AppResources.resx" Link="App\Resources\Strings\AppResources.resx">
@@ -66,5 +69,9 @@
 		</EmbeddedResource>
 		<Compile Include="..\..\app\Modules\StoredTokens.cs" Link="App\Modules\StoredTokens.cs" />
 		<Compile Include="..\..\app\Primitives\Iban.cs" Link="App\Primitives\Iban.cs" />
+		<Compile Include="..\..\app\gen\Version1Public.Contracts.cs" Link="App\gen\Version1Public.Contracts.cs" />
+		<EmbeddedResource Include="..\..\app\Database\Scripts\*.sql" Link="App\Database\Scripts\%(Filename)%(Extension)">
+			<LogicalName>FaraBank.NETClient.Database.Scripts.%(Filename)%(Extension)</LogicalName>
+		</EmbeddedResource>
 	</ItemGroup>
 </Project>

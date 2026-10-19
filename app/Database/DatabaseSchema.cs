@@ -1,9 +1,12 @@
+using DbUp;
 using Microsoft.EntityFrameworkCore;
 
 namespace FaraBank.NETClient.Database;
 
 internal static class DatabaseSchema
 {
+	private const string ScriptPrefix = "FaraBank.NETClient.Database.Scripts.";
+
 	private static readonly SemaphoreSlim Gate = new(1, 1);
 
 	private static bool ready;
@@ -19,7 +22,17 @@ internal static class DatabaseSchema
 				return;
 			}
 
-			await context.Database.MigrateAsync(cancellationToken);
+			var connectionString = context.Database.GetConnectionString() ?? throw new InvalidOperationException("SQLite connection string is missing.");
+			var upgrade = DeployChanges.To
+				.SqliteDatabase(connectionString)
+				.WithScriptsEmbeddedInAssembly(typeof(DatabaseSchema).Assembly, IsSchemaScript)
+				.LogToNowhere()
+				.Build();
+			var result = upgrade.PerformUpgrade();
+			if (!result.Successful) {
+				throw result.Error ?? new InvalidOperationException("Database upgrade failed.");
+			}
+
 			ready = true;
 		} finally {
 			Gate.Release();
@@ -34,4 +47,6 @@ internal static class DatabaseSchema
 			Gate.Release();
 		}
 	}
+
+	private static bool IsSchemaScript(string name) => name.StartsWith(ScriptPrefix, StringComparison.Ordinal) && name.EndsWith(".sql", StringComparison.Ordinal);
 }

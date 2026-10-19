@@ -231,7 +231,9 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 		tokenJson = System.Text.Json.JsonSerializer.Serialize(StoredToken);
 		await SecureStorage.Default.SetAsync(nameof(SecureStorageKeys.Tokens), tokenJson);
 
-		var client = new Client(apiConfig.BaseUrl, http);
+		var client = new Client(apiConfig.BaseUrl, http) {
+			AcceptLanguage = apiConfig.Language,
+		};
 		http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", authTokens.AccessToken);
 		var userDetails = await client.ProfileAsync(apiConfig.ClientID, cancellationToken);
 		var userJson = System.Text.Json.JsonSerializer.Serialize(userDetails);

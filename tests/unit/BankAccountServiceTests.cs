@@ -14,7 +14,10 @@ public sealed class BankAccountServiceTests
 	public void SetUp() {
 		DatabaseSchema.Reset();
 		path = TestDatabase.CreatePath();
-		service = new BankAccountService(new TestDb(path));
+		var database = new TestDb(path);
+		service = new BankAccountService(database);
+		using var context = database.CreateDbContext();
+		DatabaseSchema.MigrateAsync(context).GetAwaiter().GetResult();
 	}
 
 	[TearDown]

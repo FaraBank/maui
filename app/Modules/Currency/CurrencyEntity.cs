@@ -10,6 +10,8 @@ public class CurrencyEntity
 
 	public string Name { get; set; } = string.Empty;
 
+	public string Flag { get; set; } = string.Empty;
+
 	public string Key { get; set; } = string.Empty;
 
 	public string Symbol { get; set; } = string.Empty;
