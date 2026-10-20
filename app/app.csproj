@@ -183,7 +183,7 @@
 	<Target Name="GetApiJson">
 		<DownloadFile SourceUrl="$(OpenApiUrl)" DestinationFolder="$(MSBuildProjectDirectory)/../assets" DestinationFileName="$(OpenApiJson)" />
 	</Target>
-	<Target Name="BuildApiClient">
+	<Target Name="BuildApiClient" BeforeTargets="DispatchToInnerBuilds">
 		<MakeDir Directories="$(MSBuildProjectDirectory)/gen" />
 		<Exec Command="dotnet tool restore" />
 		<Exec Command="dotnet tool run nswag openapi2csclient /input:&quot;$(OpenApiJson)&quot; /output:&quot;$(ApiClientFile)&quot; /namespace:&quot;$(ApiClientNamespace)&quot; /JsonLibrary:SystemTextJson /GenerateContractsOutput:true /ContractsOutput:&quot;$(ApiContractsFile)&quot; /ContractsNamespace:&quot;$(ApiClientNamespace)&quot;" />
