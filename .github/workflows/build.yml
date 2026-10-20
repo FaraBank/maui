@@ -16,7 +16,7 @@ jobs:
             - name: Restore
               run: dotnet restore app/app.csproj
             - name: Build Android
-              run: dotnet build -t:BuildApiClient && dotnet build app/app.csproj -f net10.0-android --configuration Release
+              run: dotnet build app/app.csproj -t:BuildApiClient && dotnet build app/app.csproj -f net10.0-android --configuration Release
     
     build-ios-maccatalyst:
         runs-on: macos-latest
@@ -30,9 +30,9 @@ jobs:
             - name: Restore
               run: dotnet restore app/app.csproj
             - name: Build iOS
-              run: dotnet build -t:BuildApiClient && dotnet build app/app.csproj -f net10.0-ios --configuration Release
+              run: dotnet build app/app.csproj -t:BuildApiClient && dotnet build app/app.csproj -f net10.0-ios --configuration Release
             - name: Build MacCatalyst
-              run: dotnet build -t:BuildApiClient && dotnet build app/app.csproj -f net10.0-maccatalyst --configuration Release
+              run: dotnet build app/app.csproj -t:BuildApiClient && dotnet build app/app.csproj -f net10.0-maccatalyst --configuration Release
     
     build-windows:
         runs-on: windows-latest
@@ -46,4 +46,4 @@ jobs:
             - name: Restore
               run: dotnet restore app/app.csproj
             - name: Build Windows
-              run: dotnet build -t:BuildApiClient && dotnet build app/app.csproj -f net10.0-windows10.0.19041.0 --configuration Release
+              run: dotnet build app/app.csproj -t:BuildApiClient && dotnet build app/app.csproj -f net10.0-windows10.0.19041.0 --configuration Release
