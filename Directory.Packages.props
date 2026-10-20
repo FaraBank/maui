@@ -1,7 +1,7 @@
 <Project>
   <ItemGroup>
     <PackageVersion Include="Appium.WebDriver" Version="9.0.0" />
-    <PackageVersion Include="DrawnUi.Maui" Version="1.10.7.6" />
+    <PackageVersion Include="DrawnUi.Maui" Version="1.10.7.11" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.12" />
     <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.12" />
     <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.12" />

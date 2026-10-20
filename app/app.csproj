@@ -56,6 +56,8 @@
 		<WarningsNotAsErrors>NU1507</WarningsNotAsErrors>
 		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
 		<AssemblyName>FaraBank.NETClient</AssemblyName>
+		<!-- .NET 10 names the Mac Catalyst bundle after ApplicationTitle (FaraBank.app). The debugger launches $(AssemblyName).app. -->
+		<_AppBundleName Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">$(AssemblyName)</_AppBundleName>
 		<PackageId>FaraBank.NETClient</PackageId>
 		<Authors>Hank Benz</Authors>
 		<Company>No1</Company>

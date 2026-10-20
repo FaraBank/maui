@@ -29,7 +29,7 @@ public static class FaraBankProgram
 		builder
 			.UseMauiApp<App>()
 			.UseMauiCommunityToolkit()
-			.UseDrawnUi()
+			.UseDrawnUi(new DrawnUiStartupSettings())
 			.ConfigureSyncfusionToolkit()
 			.ConfigureMauiHandlers(handlers => {
 #if WINDOWS
