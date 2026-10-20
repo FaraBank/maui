@@ -5,7 +5,7 @@ on:
 
 jobs:
   test:
-    name: tests/unit
+    name: Build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -20,10 +20,12 @@ jobs:
         run: dotnet --info
 
       - name: Restore
-        run: dotnet restore tests/unit/unit.csproj
+        run: dotnet restore
 
       - name: Build
-        run: dotnet build tests/unit/unit.csproj --configuration Release --no-restore
+        run: |
+        - dotnet build -t:BuildApiClient
+        - dotnet build --configuration Release --no-restore
 
       - name: Test
         run: dotnet test tests/unit/unit.csproj --configuration Release --no-build --nologo
