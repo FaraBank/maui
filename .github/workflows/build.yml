@@ -24,8 +24,8 @@ jobs:
 
       - name: Build
         run: |
-        - dotnet build -t:BuildApiClient
-        - dotnet build --configuration Release --no-restore
+            dotnet build -t:BuildApiClient
+            dotnet build --configuration Release --no-restore
 
       - name: Test
         run: dotnet test tests/unit/unit.csproj --configuration Release --no-build --nologo
