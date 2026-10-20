@@ -2,7 +2,7 @@
   "openapi": "3.0.4",
   "info": {
     "title": "FaraBank Version 1 for Public",
-    "description": "Built at [**Monday, 19 October 2026 14:43:32 (UTC)**]. Build hash: [***Unavailable***], Commit hash: [***Unavailable***].",
+    "description": "Built at [**Tuesday, 20 October 2026 15:52:51 (UTC)**]. Build hash: [***Unavailable***], Commit hash: [***Unavailable***].",
     "version": "v1/Public"
   },
   "paths": {
@@ -680,8 +680,8 @@
         "type": "oauth2",
         "flows": {
           "authorizationCode": {
-            "authorizationUrl": "https://winauth.farabank.app/realms/fb/protocol/openid-connect/auth",
-            "tokenUrl": "https://winauth.farabank.app/realms/fb/protocol/openid-connect/token",
+            "authorizationUrl": "https://macauth.farabank.app/realms/fb/protocol/openid-connect/auth",
+            "tokenUrl": "https://macauth.farabank.app/realms/fb/protocol/openid-connect/token",
             "scopes": {
               "openid": "OpenID Connect",
               "profile": "User Profile",
