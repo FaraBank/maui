@@ -46,8 +46,8 @@
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
-		<AndroidSdkDirectory>$(MAUI_ANDROID_SDK_PATH)</AndroidSdkDirectory>
-		<JavaSdkDirectory>$(MAUI_JDK_PATH)</JavaSdkDirectory>
+		<AndroidSdkDirectory Condition="'$(MAUI_ANDROID_SDK_PATH)' != ''">$(MAUI_ANDROID_SDK_PATH)</AndroidSdkDirectory>
+		<JavaSdkDirectory Condition="'$(MAUI_JDK_PATH)' != ''">$(MAUI_JDK_PATH)</JavaSdkDirectory>
 
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -133,7 +133,6 @@
 		</EmbeddedResource>
 	</ItemGroup>
 	<PropertyGroup>
-		<_XcodeDeveloperDir>/Applications/Xcode-26.6.app/Contents/Developer</_XcodeDeveloperDir>
 		<MdimportPath>/usr/bin/mdimport</MdimportPath>
 	</PropertyGroup>
 	<ItemGroup>
@@ -190,10 +189,38 @@
 	<Target Name="GetApiJson">
 		<DownloadFile SourceUrl="$(OpenApiUrl)" DestinationFolder="$(MSBuildProjectDirectory)/../assets" DestinationFileName="$(OpenApiJson)" />
 	</Target>
+	<!-- SDK 10.0.402 Exec launches a relative "sh" and fails with ENOENT. Run dotnet by its full path. -->
+	<UsingTask TaskName="RunProcess" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+		<ParameterGroup>
+			<FileName ParameterType="System.String" Required="true" />
+			<Arguments ParameterType="System.String" Required="false" />
+			<WorkingDirectory ParameterType="System.String" Required="true" />
+		</ParameterGroup>
+		<Task>
+			<Using Namespace="System.Diagnostics" />
+			<Code Type="Fragment" Language="C#"><![CDATA[
+				var startInfo = new ProcessStartInfo(FileName, Arguments ?? string.Empty)
+				{
+					WorkingDirectory = WorkingDirectory,
+					UseShellExecute = false
+				};
+				using var process = Process.Start(startInfo);
+				process.WaitForExit();
+				if (process.ExitCode != 0)
+				{
+					Log.LogError($"Command '{FileName} {Arguments}' failed with exit code {process.ExitCode}.");
+				}
+			]]></Code>
+		</Task>
+	</UsingTask>
 	<Target Name="BuildApiClient" BeforeTargets="DispatchToInnerBuilds">
+		<PropertyGroup>
+			<_DotNetHost Condition="'$(DOTNET_HOST_PATH)' != ''">$(DOTNET_HOST_PATH)</_DotNetHost>
+			<_DotNetHost Condition="'$(_DotNetHost)' == ''">dotnet</_DotNetHost>
+		</PropertyGroup>
 		<MakeDir Directories="$(MSBuildProjectDirectory)/gen" />
-		<Exec Command="dotnet tool restore" />
-		<Exec Command="dotnet tool run nswag openapi2csclient /input:&quot;$(OpenApiJson)&quot; /output:&quot;$(ApiClientFile)&quot; /namespace:&quot;$(ApiClientNamespace)&quot; /JsonLibrary:SystemTextJson /GenerateContractsOutput:true /ContractsOutput:&quot;$(ApiContractsFile)&quot; /ContractsNamespace:&quot;$(ApiClientNamespace)&quot;" />
+		<RunProcess FileName="$(_DotNetHost)" Arguments="tool restore" WorkingDirectory="$(MSBuildProjectDirectory)" />
+		<RunProcess FileName="$(_DotNetHost)" Arguments="tool run nswag openapi2csclient /input:&quot;$(OpenApiJson)&quot; /output:&quot;$(ApiClientFile)&quot; /namespace:&quot;$(ApiClientNamespace)&quot; /JsonLibrary:SystemTextJson /GenerateContractsOutput:true /ContractsOutput:&quot;$(ApiContractsFile)&quot; /ContractsNamespace:&quot;$(ApiClientNamespace)&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" />
 	</Target>
 	<Target Name="RebuildApiClient" DependsOnTargets="GetApiJson;BuildApiClient" />
 	<UsingTask TaskName="GenerateBuildConfig" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
