@@ -67,7 +67,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 			$"{authConfig.RealmUrl}/protocol/openid-connect/logout" +
 			$"?client_id={Uri.EscapeDataString(authConfig.ClientID)}" +
 			$"&id_token_hint={Uri.EscapeDataString(authTokens.IssuedTokens.IdToken)}" +
-			$"&post_logout_redirect_uri={Uri.EscapeDataString(authConfig.PostLogoutRedirectUri)}";
+			$"&post_logout_redirect_uri={Uri.EscapeDataString(BuildConfig.Schema + authConfig.PostLogoutRedirectUriSuffix)}";
 
 		await Launcher.Default.OpenAsync(logoutUrl);
 
@@ -187,7 +187,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 			$"{authConfig.RealmUrl}/protocol/openid-connect/auth" +
 			$"?client_id={Uri.EscapeDataString(authConfig.ClientID)}" +
 			"&response_type=code" +
-			$"&redirect_uri={Uri.EscapeDataString(authConfig.PostLoginRedirectUri)}" +
+			$"&redirect_uri={Uri.EscapeDataString(BuildConfig.Schema + authConfig.PostLoginRedirectUriSuffix)}" +
 			$"&scope={Uri.EscapeDataString(authConfig.Scopes)}" +
 			$"&code_challenge={Uri.EscapeDataString(codeChallenge)}" +
 			"&code_challenge_method=S256";
@@ -195,7 +195,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 		// 3. Open browser and wait for redirect
 		var result = await WebAuthenticator.Default.AuthenticateAsync(
 			new Uri(authorizationUrl),
-			new Uri(authConfig.PostLoginRedirectUri),
+			new Uri(BuildConfig.Schema + authConfig.PostLoginRedirectUriSuffix),
 			cancellationToken: cancellationToken
 		);
 
@@ -215,7 +215,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 				["grant_type"] = "authorization_code",
 				["client_id"] = authConfig.ClientID,
 				["code"] = code,
-				["redirect_uri"] = authConfig.PostLoginRedirectUri,
+				["redirect_uri"] = BuildConfig.Schema + authConfig.PostLoginRedirectUriSuffix,
 				["code_verifier"] = codeVerifier,
 			}),
 			cancellationToken

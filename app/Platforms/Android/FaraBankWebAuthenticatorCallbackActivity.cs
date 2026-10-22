@@ -6,7 +6,7 @@ using Android.OS;
 namespace FaraBank.NETClient.Platforms.Android;
 
 [Activity(NoHistory = true, LaunchMode = LaunchMode.SingleTop, Exported = true)]
-[IntentFilter([Intent.ActionView,], Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable,], DataScheme = "farabank")]
+[IntentFilter([Intent.ActionView,], Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable,], DataScheme = "farabanx")]
 public class FaraBankWebAuthenticatorCallbackActivity : WebAuthenticatorCallbackActivity
 {
 	protected override void OnCreate(Bundle? savedInstanceState) {

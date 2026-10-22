@@ -248,6 +248,7 @@ public static class BuildConfig
 	public const string AuthRealmUrl = ""{AuthRealmUrl}"";
 	public const string ApiUrl = ""{ApiUrl}"";
 #pragma warning restore S1075
+	public const string Schema = ""farabanx"";
 }}";
 
 				File.WriteAllText(FilePath, content);
