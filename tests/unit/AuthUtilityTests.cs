@@ -1,26 +1,26 @@
+using FaraBank.NETClient.Library.Modules.Authenticate;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
-using FaraBank.NETClient.Library.Modules.Authenticate;
 
 namespace FaraBank.NETClient.Tests;
 
-public sealed class AuthRulesTests
+public sealed class AuthUtilityTests
 {
 	[Test]
 	public void RefreshSkewIsSixtySeconds() {
 		var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
-		Assert.That(AuthRules.AccessTokenRefreshSkew, Is.EqualTo(TimeSpan.FromSeconds(60)));
-		Assert.That(AuthRules.IsJwtExpired(now + 30, AuthRules.AccessTokenRefreshSkew), Is.True);
-		Assert.That(AuthRules.IsJwtExpired(now + 3_600, AuthRules.AccessTokenRefreshSkew), Is.False);
-		Assert.That(AuthRules.IsJwtExpired(now + 3_600, TimeSpan.Zero), Is.False);
-		Assert.That(AuthRules.IsJwtExpired(now - 120, TimeSpan.Zero), Is.True);
+		Assert.That(AuthUtility.AccessTokenRefreshSkew, Is.EqualTo(TimeSpan.FromSeconds(60)));
+		Assert.That(AuthUtility.IsJwtExpired(now + 30, AuthUtility.AccessTokenRefreshSkew), Is.True);
+		Assert.That(AuthUtility.IsJwtExpired(now + 3_600, AuthUtility.AccessTokenRefreshSkew), Is.False);
+		Assert.That(AuthUtility.IsJwtExpired(now + 3_600, TimeSpan.Zero), Is.False);
+		Assert.That(AuthUtility.IsJwtExpired(now - 120, TimeSpan.Zero), Is.True);
 	}
 
 	[Test]
 	public void EncodesBase64UrlWithoutPadding() {
-		var encoded = AuthRules.Base64UrlEncode([0xFB, 0xEF, 0xFF]);
+		var encoded = AuthUtility.Base64UrlEncode([0xFB, 0xEF, 0xFF]);
 
 		Assert.That(encoded, Is.EqualTo("--__"));
 		Assert.That(encoded, Does.Not.Contain("+"));
@@ -30,13 +30,13 @@ public sealed class AuthRulesTests
 
 	[Test]
 	public void PkceChallengeIsTheSha256OfTheVerifier() {
-		var (verifier, challenge) = AuthRules.GeneratePkceCodeChallenge();
+		var (verifier, challenge) = AuthUtility.GeneratePkceCodeChallenge();
 		var hash = SHA256.HashData(Encoding.ASCII.GetBytes(verifier));
 
-		Assert.That(challenge, Is.EqualTo(AuthRules.Base64UrlEncode(hash)));
+		Assert.That(challenge, Is.EqualTo(AuthUtility.Base64UrlEncode(hash)));
 		Assert.That(verifier, Does.Match("^[A-Za-z0-9_-]{43}$"));
 		Assert.That(challenge, Does.Match("^[A-Za-z0-9_-]{43}$"));
-		Assert.That(AuthRules.GeneratePkceCodeChallenge().Verifier, Is.Not.EqualTo(verifier));
+		Assert.That(AuthUtility.GeneratePkceCodeChallenge().Verifier, Is.Not.EqualTo(verifier));
 	}
 
 	[TestCase("https://auth.example/realms/fara", true)]
@@ -46,14 +46,14 @@ public sealed class AuthRulesTests
 	[TestCase("/realms/fara", false)]
 	[TestCase("", false)]
 	public void RecognizesAbsoluteHttpUrls(string value, bool expected) {
-		Assert.That(AuthRules.IsUrl(value), Is.EqualTo(expected));
+		Assert.That(AuthUtility.IsUrl(value), Is.EqualTo(expected));
 	}
 
 	[Test]
 	public void RejectsARealmThatIsNotAnHttpUrl() {
-		Assert.DoesNotThrow(() => AuthRules.EnsureRealmUrl("https://auth.example/realms/fara"));
+		Assert.DoesNotThrow(() => AuthUtility.EnsureRealmUrl("https://auth.example/realms/fara"));
 
-		var exception = Assert.Throws<InvalidOperationException>(() => AuthRules.EnsureRealmUrl("not a url"));
+		var exception = Assert.Throws<InvalidOperationException>(() => AuthUtility.EnsureRealmUrl("not a url"));
 
 		Assert.That(exception!.Message, Does.Contain("not a url"));
 		Assert.That(exception.Message, Does.Contain("Auth__BaseUrl"));
@@ -63,16 +63,16 @@ public sealed class AuthRulesTests
 	public void KeepsPreviousTokensWhenTheRefreshOmitsThem() {
 		var previous = Tokens("old-access", "old-refresh", "old-id");
 
-		var kept = AuthRules.ApplyRefresh(Tokens("new-access", "new-refresh", "new-id"), previous);
-		var filled = AuthRules.ApplyRefresh(Tokens("new-access", " ", ""), previous);
+		var kept = AuthUtility.ApplyRefresh(Tokens("new-access", "new-refresh", "new-id"), previous);
+		var filled = AuthUtility.ApplyRefresh(Tokens("new-access", " ", ""), previous);
 
 		Assert.That(kept!.AccessToken, Is.EqualTo("new-access"));
 		Assert.That(kept.RefreshToken, Is.EqualTo("new-refresh"));
 		Assert.That(kept.IdToken, Is.EqualTo("new-id"));
 		Assert.That(filled!.RefreshToken, Is.EqualTo("old-refresh"));
 		Assert.That(filled.IdToken, Is.EqualTo("old-id"));
-		Assert.That(AuthRules.ApplyRefresh(null, previous), Is.Null);
-		Assert.That(AuthRules.ApplyRefresh(Tokens("  ", "refresh", "id"), previous), Is.Null);
+		Assert.That(AuthUtility.ApplyRefresh(null, previous), Is.Null);
+		Assert.That(AuthUtility.ApplyRefresh(Tokens("  ", "refresh", "id"), previous), Is.Null);
 	}
 
 	[Test]

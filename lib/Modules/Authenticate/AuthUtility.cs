@@ -3,7 +3,7 @@ using System.Text;
 
 namespace FaraBank.NETClient.Library.Modules.Authenticate;
 
-internal static class AuthRules
+internal static class AuthUtility
 {
 	internal static TimeSpan AccessTokenRefreshSkew { get; } = TimeSpan.FromSeconds(60);
 

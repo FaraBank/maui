@@ -42,7 +42,7 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 		this.StoredToken = JsonSerializer.Deserialize<StoredTokens>(tokensJson, options) ?? throw new InvalidOperationException($"Unable to parse below json as {nameof(StoredToken)} class: \n{tokensJson}");
 		this.UserDetails = JsonSerializer.Deserialize<LoggedInUser>(detailsJson, options) ?? throw new InvalidOperationException($"Unable to parse below json as {nameof(UserDetails)} class: \n{detailsJson}");
 
-		if (AuthRules.IsJwtExpired(this.StoredToken.RefreshTokenExpiration, TimeSpan.Zero)) {
+		if (AuthUtility.IsJwtExpired(this.StoredToken.RefreshTokenExpiration, TimeSpan.Zero)) {
 			ClearTokensCache();
 			return AuthStates.UnauthenticatedInstance;
 		}
@@ -141,18 +141,18 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 			}
 
 			var refreshRequired = rejectedAccessToken is null
-				? AuthRules.IsJwtExpired(tokens.AccessTokenExpiration, AuthRules.AccessTokenRefreshSkew)
+				? AuthUtility.IsJwtExpired(tokens.AccessTokenExpiration, AuthUtility.AccessTokenRefreshSkew)
 				: tokens.IssuedTokens.AccessToken == rejectedAccessToken;
 			if (!refreshRequired) {
 				return true;
 			}
 
-			if (string.IsNullOrWhiteSpace(tokens.IssuedTokens.RefreshToken) || AuthRules.IsJwtExpired(tokens.RefreshTokenExpiration, TimeSpan.Zero)) {
+			if (string.IsNullOrWhiteSpace(tokens.IssuedTokens.RefreshToken) || AuthUtility.IsJwtExpired(tokens.RefreshTokenExpiration, TimeSpan.Zero)) {
 				return false;
 			}
 
 			using var http = new HttpClient();
-			var refreshed = AuthRules.ApplyRefresh(
+			var refreshed = AuthUtility.ApplyRefresh(
 				await AuthTokenRefresh.RequestAsync(http, authConfig.RealmUrl, authConfig.ClientID, tokens.IssuedTokens.RefreshToken, cancellationToken),
 				tokens.IssuedTokens);
 			if (refreshed is null) {
@@ -181,8 +181,8 @@ public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthCont
 
 	private async Task LoginInternalAsync(CancellationToken cancellationToken) {
 		// 1. Generate PKCE values
-		var (codeVerifier, codeChallenge) = AuthRules.GeneratePkceCodeChallenge();
-		AuthRules.EnsureRealmUrl(authConfig.RealmUrl);
+		var (codeVerifier, codeChallenge) = AuthUtility.GeneratePkceCodeChallenge();
+		AuthUtility.EnsureRealmUrl(authConfig.RealmUrl);
 
 		// 2. Build authorization URL
 		var authorizationUrl =

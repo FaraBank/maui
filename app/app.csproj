@@ -175,6 +175,9 @@
 			<Generator>MSBuild:Compile</Generator>
 		</MauiXaml>
 	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="Services\" />
+	</ItemGroup>
 	<PropertyGroup>
 		<OpenApiUrl>$(FB_API_URL)/swagger/Version1Public/swagger.json</OpenApiUrl>
 		<OpenApiJson>$(MSBuildProjectDirectory)/../assets/Version1Public.json</OpenApiJson>
