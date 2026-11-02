@@ -1,0 +1,1 @@
+global using FaraBank.NETClient.Application.Constants;

@@ -1,0 +1,20 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:authenticate="clr-namespace:FaraBank.NETClient.Application.Modules.Authenticate"
+             xmlns:strings="clr-namespace:FaraBank.NETClient.Library.Resources.Strings;assembly=lib"
+             x:Class="FaraBank.NETClient.Application.Pages.AuthenticatePage"
+			 x:DataType="authenticate:AuthenticateViewModel"
+             Title="{x:Static strings:AppResources.AuthenticateLoginOrRegister}">
+
+	<Grid>
+		<VerticalStackLayout Spacing="5"
+							 HorizontalOptions="Center"
+							 VerticalOptions="Center">
+			<Button Text="{x:Static strings:AppResources.AuthenticateLoginOrRegister}"
+					AutomationId="LoginButton"
+					Command="{Binding LoginCommand}"
+					HorizontalOptions="Center" />
+		</VerticalStackLayout>
+	</Grid>
+</ContentPage>

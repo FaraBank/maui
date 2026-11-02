@@ -1,0 +1,237 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net10.0-android</TargetFrameworks>
+		<TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+
+		<!-- Note for MacCatalyst:
+		The default runtime is maccatalyst-x64, except in Release config, in which case the default is
+		maccatalyst-x64;maccatalyst-arm64.
+		When specifying both architectures, use the plural <RuntimeIdentifiers> instead of the singular
+		<RuntimeIdentifier>.
+		The Mac App Store will NOT accept apps with ONLY maccatalyst-arm64 indicated;
+		either BOTH runtimes must be indicated or ONLY macatalyst-x64. -->
+		<!-- For example: <RuntimeIdentifiers>maccatalyst-x64;maccatalyst-arm64</RuntimeIdentifiers> -->
+
+		<LangVersion>preview</LangVersion>
+		<OutputType>Exe</OutputType>
+		<RootNamespace>FaraBank.NETClient.Application</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<NeutralLanguage>en</NeutralLanguage>
+
+
+		<MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
+
+		<!-- Display name -->
+		<ApplicationTitle>FaraBank</ApplicationTitle>
+		<ApplicationTitle Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">FaraBank.NET</ApplicationTitle>
+
+		<!-- App Identifier -->
+		<ApplicationId>No1.FaraBank.NETClient</ApplicationId>
+
+		<!-- Versions -->
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+
+		<!-- To develop, package, and publish an app to the Microsoft Store, see:
+		https://aka.ms/MauiTemplateUnpackaged -->
+		<WindowsPackageType>None</WindowsPackageType>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+		<AndroidSdkDirectory Condition="'$(MAUI_ANDROID_SDK_PATH)' != ''">$(MAUI_ANDROID_SDK_PATH)</AndroidSdkDirectory>
+		<JavaSdkDirectory Condition="'$(MAUI_JDK_PATH)' != ''">$(MAUI_JDK_PATH)</JavaSdkDirectory>
+
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+		<NoWarn>CS1591,SA1600,SA1200,SA1601,SA1633,SA1500,RCS1194,NU1507,CS9107</NoWarn>
+		<WarningsNotAsErrors>NU1507</WarningsNotAsErrors>
+		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+		<AssemblyName>FaraBank.NETClient</AssemblyName>
+		<!-- .NET 10 names the Mac Catalyst bundle after ApplicationTitle (FaraBank.app). The debugger launches $(AssemblyName).app. -->
+		<_AppBundleName Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">$(AssemblyName)</_AppBundleName>
+		<PackageId>FaraBank.NETClient</PackageId>
+		<Authors>Hank Benz</Authors>
+		<Company>No1</Company>
+		<Product>FaraBank.NETClient</Product>
+		<LangVersion>preview</LangVersion>
+		<FB_ENV Condition="'$(FB_ENV)' == ''">dev</FB_ENV>
+		<DefineConstants Condition="'$(FB_ENV)' == 'uitest'">$(DefineConstants);UITEST</DefineConstants>
+		<ClientPlatform Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">and</ClientPlatform>
+		<ClientPlatform Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">ios</ClientPlatform>
+		<ClientPlatform Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">mac</ClientPlatform>
+		<ClientPlatform Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">win</ClientPlatform>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- App Icon -->
+		<MauiIcon Include="Resources\AppIcon\iconx.svg" Color="#17171a" />
+
+		<!-- Splash Screen -->
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#17171a" BaseSize="128,128" />
+
+		<!-- Images -->
+		<MauiImage Include="Resources\Images\*" />
+		<!-- Custom Fonts -->
+		<MauiFont Include="Resources\Fonts\*" Exclude="Resources\Fonts\.DS_Store" />
+		<MauiAsset Include="settings\$(ClientPlatform)\appsettings.$(ClientPlatform).$(FB_ENV).json" LogicalName="settings/$(ClientPlatform)/appsettings.$(ClientPlatform).$(FB_ENV).json" Condition="'$(ClientPlatform)' != '' and '$(FB_ENV)' != ''" />
+
+		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\lib\lib.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Generated by GenerateBuildConfig. Default globs miss it on a clean checkout because the file does not exist yet. -->
+		<Compile Remove="BuildConfig.cs" />
+		<Compile Include="BuildConfig.cs" />
+		<Compile Remove="gen\**\*.cs" />
+		<!-- Generated by lib's BuildApiContracts. Default globs miss it on a clean checkout because the file does not exist yet. -->
+		<Compile Include="..\gen\Version1Public.cs" Link="Version1Public.cs" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(FB_ENV)' != 'uitest'">
+		<Compile Remove="**\*.UiTest.cs" />
+		<Compile Remove="UiTesting\**\*.cs" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(FB_ENV)' == 'uitest'">
+		<Compile Remove="Modules\Authenticate\AuthService.cs" />
+		<Compile Remove="Platforms\Android\MainActivity.cs" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="DrawnUi.Maui" />
+		<PackageReference Include="Microsoft.Extensions.Configuration.Json" />
+		<PackageReference Include="Microsoft.Extensions.Http" />
+		<PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+		<PackageReference Include="Microsoft.Maui.Controls" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+		<PackageReference Include="No1.Commons" />
+		<PackageReference Include="NodaTime" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+		<PackageReference Include="CommunityToolkit.Mvvm" />
+		<PackageReference Include="CommunityToolkit.Maui" />
+		<PackageReference Include="dbup-sqlite" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+		<PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
+		<PackageReference Include="Syncfusion.Maui.Toolkit" />
+	</ItemGroup>
+	<PropertyGroup>
+		<MdimportPath>/usr/bin/mdimport</MdimportPath>
+	</PropertyGroup>
+	<ItemGroup>
+		<!-- Microsoft Code Analysis -->
+		<PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+
+		<!-- StyleCop Analyzers -->
+		<PackageReference Include="StyleCop.Analyzers">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+
+		<!-- Roslynator -->
+		<PackageReference Include="Roslynator.Analyzers">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+
+		<!-- SonarAnalyzer -->
+		<PackageReference Include="SonarAnalyzer.CSharp">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+	<ItemGroup>
+		<Compile Update="Modules\Authenticate\AuthenticatePage.xaml.cs">
+			<DependentUpon>AuthenticatePage.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Modules\Dashboard\DashboardPage.xaml.cs">
+			<DependentUpon>DashboardPage.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Pages\ProcessingPage.xaml.cs">
+			<DependentUpon>ProcessingPage.xaml</DependentUpon>
+		</Compile>
+	</ItemGroup>
+	<ItemGroup>
+		<MauiXaml Update="Modules\Dashboard\DashboardPage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Pages\ProcessingPage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="Services\" />
+	</ItemGroup>
+	<PropertyGroup>
+		<OpenApiUrl>$(FB_API_URL)/swagger/Version1Public/swagger.json</OpenApiUrl>
+		<OpenApiJson>$(MSBuildProjectDirectory)/../assets/Version1Public.json</OpenApiJson>
+	</PropertyGroup>
+	<Target Name="GetApiJson">
+		<DownloadFile SourceUrl="$(OpenApiUrl)" DestinationFolder="$(MSBuildProjectDirectory)/../assets" DestinationFileName="$(OpenApiJson)" />
+	</Target>
+	<Target Name="BuildApiClient" BeforeTargets="DispatchToInnerBuilds">
+		<MSBuild Projects="$(MSBuildProjectDirectory)/../lib/lib.csproj" Targets="BuildApiContracts" Properties="Configuration=$(Configuration)" />
+	</Target>
+	<Target Name="RebuildApiClient" DependsOnTargets="GetApiJson;BuildApiClient" />
+	<UsingTask TaskName="GenerateBuildConfig" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+
+		<ParameterGroup>
+			<FilePath ParameterType="System.String" Required="true" />
+			<AppEnv ParameterType="System.String" Required="true" />
+			<PlatformName ParameterType="System.String" Required="true" />
+			<AuthRealmUrl ParameterType="System.String" Required="true" />
+			<ApiUrl ParameterType="System.String" Required="true" />
+		</ParameterGroup>
+
+		<Task>
+			<Using Namespace="System.IO" />
+
+			<Code Type="Fragment" Language="C#">
+				<![CDATA[
+				var content = $@"namespace FaraBank.NETClient.Application;
+
+public static class BuildConfig
+{{
+	public const string Environment = ""{AppEnv}"";
+	public const string Platform = ""{PlatformName}"";
+#pragma warning disable S1075
+	public const string AuthRealmUrl = ""{AuthRealmUrl}"";
+	public const string ApiUrl = ""{ApiUrl}"";
+#pragma warning restore S1075
+	public const string Schema = ""farabanx"";
+}}";
+
+				File.WriteAllText(FilePath, content);
+			]]>
+			</Code>
+		</Task>
+	</UsingTask>
+
+	<!-- Windows XamlPreCompile compiles @(Compile) during PrepareResources, before CoreCompile. -->
+	<Target Name="GenerateBuildConfig" BeforeTargets="PrepareForBuild;MarkupCompilePass1;CoreCompile">
+		<Error Condition="'$(FB_ENV)' != 'test' and '$(FB_ENV)' != 'uitest' and '$(FB_ENV)' != 'dev' and '$(FB_ENV)' != 'prod'" Text="FB_ENV must be one of: test, uitest, dev, prod. Set the FB_ENV environment variable, or pass -p:FB_ENV=dev. When it is omitted, the build uses dev." />
+		<Error Condition="'$(FB_AUTH_REALM_URL)' == ''" Text="FB_AUTH_REALM_URL environment variable is not defined." />
+		<Error Condition="'$(FB_API_URL)' == ''" Text="FB_API_URL environment variable is not defined." />
+		<Error Condition="'$(ClientPlatform)' == ''" Text="Platform was not set for $(TargetFramework)." />
+		<Error Condition="!Exists('$(MSBuildProjectDirectory)\settings\$(ClientPlatform)\appsettings.$(ClientPlatform).$(FB_ENV).json')" Text="Missing settings/$(ClientPlatform)/appsettings.$(ClientPlatform).$(FB_ENV).json." />
+
+		<GenerateBuildConfig FilePath="$(MSBuildProjectDirectory)/BuildConfig.cs" AppEnv="$(FB_ENV)" PlatformName="$(ClientPlatform)" AuthRealmUrl="$(FB_AUTH_REALM_URL)" ApiUrl="$(FB_API_URL)" />
+	</Target>
+
+</Project>
