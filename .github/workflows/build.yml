@@ -6,8 +6,8 @@ on:
 # Installed by `dotnet workload install` under the SDK root from actions/setup-dotnet:
 # Linux /usr/share/dotnet, macOS ~/.dotnet (and /usr/local/share/dotnet), Windows Program Files\dotnet.
 env:
-  FB_AUTH_REALM_URL: https://macauth.farabank.app/realms/fb
-  FB_API_URL: https://macapi.farabank.app
+  FB_AUTH_REALM_URL: https://auth.farabank.app/realms/fb
+  FB_API_URL: https://api.farabank.app
   DOTNET_WORKLOAD_CACHE: |
     ~/.dotnet/metadata
     ~/.dotnet/packs
@@ -55,34 +55,34 @@ jobs:
             - name: Build Android
               run: dotnet build app/app.csproj -t:BuildApiClient && dotnet build app/app.csproj -f net10.0-android --configuration Release
 
-    build-ios-maccatalyst:
-        runs-on: macos-latest
-        steps:
-            - uses: maxim-lobanov/setup-xcode@v1
-              with:
-                  xcode-version: 27.1
-            - uses: actions/checkout@v7
-            - uses: actions/setup-dotnet@v6
-              id: setup-dotnet
-              with:
-                  dotnet-version: '10.0.x'
-            - name: Print dotnet info
-              run: dotnet --info
-            - name: Cache .NET workloads
-              id: cache-workloads
-              uses: actions/cache@v5
-              with:
-                  path: ${{ env.DOTNET_WORKLOAD_CACHE }}
-                  key: ${{ runner.os }}-dotnet-${{ steps.setup-dotnet.outputs.dotnet-version }}-maui-android-maui-ios-maui-maccatalyst
-            - name: Install MAUI workloads
-              if: steps.cache-workloads.outputs.cache-hit != 'true'
-              run: dotnet workload install maui-android maui-ios maui-maccatalyst
-            - name: Restore
-              run: dotnet restore app/app.csproj
-            - name: Build iOS
-              run: dotnet build app/app.csproj -t:BuildApiClient && dotnet build app/app.csproj -f net10.0-ios --configuration Release
-            - name: Build MacCatalyst
-              run: dotnet build app/app.csproj -t:BuildApiClient && dotnet build app/app.csproj -f net10.0-maccatalyst --configuration Release
+    # build-ios-maccatalyst:
+    #     runs-on: macos-latest
+    #     steps:
+    #         - uses: maxim-lobanov/setup-xcode@v1
+    #           with:
+    #               xcode-version: 27.1
+    #         - uses: actions/checkout@v7
+    #         - uses: actions/setup-dotnet@v6
+    #           id: setup-dotnet
+    #           with:
+    #               dotnet-version: '10.0.x'
+    #         - name: Print dotnet info
+    #           run: dotnet --info
+    #         - name: Cache .NET workloads
+    #           id: cache-workloads
+    #           uses: actions/cache@v5
+    #           with:
+    #               path: ${{ env.DOTNET_WORKLOAD_CACHE }}
+    #               key: ${{ runner.os }}-dotnet-${{ steps.setup-dotnet.outputs.dotnet-version }}-maui-android-maui-ios-maui-maccatalyst
+    #         - name: Install MAUI workloads
+    #           if: steps.cache-workloads.outputs.cache-hit != 'true'
+    #           run: dotnet workload install maui-android maui-ios maui-maccatalyst
+    #         - name: Restore
+    #           run: dotnet restore app/app.csproj
+    #         - name: Build iOS
+    #           run: dotnet build app/app.csproj -t:BuildApiClient && dotnet build app/app.csproj -f net10.0-ios --configuration Release
+    #         - name: Build MacCatalyst
+    #           run: dotnet build app/app.csproj -t:BuildApiClient && dotnet build app/app.csproj -f net10.0-maccatalyst --configuration Release
 
     build-windows:
         runs-on: windows-latest

@@ -2,7 +2,7 @@
   "openapi": "3.0.4",
   "info": {
     "title": "FaraBank Version 1 for Public",
-    "description": "Built at [**Tuesday, 20 October 2026 15:52:51 (UTC)**]. Build hash: [***Unavailable***], Commit hash: [***Unavailable***].",
+    "description": "Built at [**Sunday, 01 November 2026 15:27:03 (UTC)**]. Build hash: [***Unavailable***], Commit hash: [***Unavailable***].",
     "version": "v1/Public"
   },
   "paths": {
@@ -442,49 +442,48 @@
         "properties": {
           "globalID": {
             "type": "string",
-            "description": "Unique identifier for the bank account.",
             "format": "uuid",
             "nullable": true
           },
           "ownerGlobalID": {
             "type": "string",
-            "description": ".",
             "format": "uuid",
-            "nullable": true
-          },
-          "name": {
-            "type": "string",
-            "description": "Can be null.",
-            "nullable": true
-          },
-          "number": {
-            "type": "string",
-            "description": "Bank internal account number.",
-            "nullable": true
-          },
-          "customerID": {
-            "type": "string",
-            "description": "CustomerID of account.",
-            "nullable": true
-          },
-          "iban": {
-            "type": "string",
-            "description": "Bank Account number.",
             "nullable": true
           },
           "bankEnterpriseGlobalID": {
             "type": "string",
-            "description": "Bank that holds the account.",
             "format": "uuid"
+          },
+          "iban": {
+            "type": "string",
+            "nullable": true
           },
           "currency": {
             "type": "string",
-            "description": "Currency of Account.",
+            "nullable": true
+          },
+          "helperName": {
+            "type": "string",
+            "nullable": true
+          },
+          "holderName": {
+            "type": "string",
+            "nullable": true
+          },
+          "number": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerID": {
+            "type": "string",
+            "nullable": true
+          },
+          "comment": {
+            "type": "string",
             "nullable": true
           }
         },
-        "additionalProperties": false,
-        "description": "Used to create new Bank object."
+        "additionalProperties": false
       },
       "BankAccountPublicPortable": {
         "type": "object",
@@ -506,7 +505,11 @@
             "type": "string",
             "nullable": true
           },
-          "name": {
+          "helperName": {
+            "type": "string",
+            "nullable": true
+          },
+          "holderName": {
             "type": "string",
             "nullable": true
           },
@@ -536,6 +539,10 @@
           "comment": {
             "type": "string",
             "nullable": true
+          },
+          "bankEnterpriseGlobalID": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "additionalProperties": false
@@ -680,8 +687,8 @@
         "type": "oauth2",
         "flows": {
           "authorizationCode": {
-            "authorizationUrl": "https://macauth.farabank.app/realms/fb/protocol/openid-connect/auth",
-            "tokenUrl": "https://macauth.farabank.app/realms/fb/protocol/openid-connect/token",
+            "authorizationUrl": "https://winauth.farabank.app/realms/fb/protocol/openid-connect/auth",
+            "tokenUrl": "https://winauth.farabank.app/realms/fb/protocol/openid-connect/token",
             "scopes": {
               "openid": "OpenID Connect",
               "profile": "User Profile",

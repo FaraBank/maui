@@ -47,7 +47,7 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	public string Title => GlobalID.HasValue ? AppResources.BankAccountFormUpdating : AppResources.BankAccountFormCreating;
 
 	[ObservableProperty]
-	public partial string NameValue { get; set; } = string.Empty;
+	public partial string HelperValue { get; set; } = string.Empty;
 
 	[ObservableProperty]
 	public partial string NumberValue { get; set; } = string.Empty;
@@ -67,8 +67,7 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	[NotifyPropertyChangedFor(nameof(SelectedCurrency))]
 	public partial CurrencyPublicPortable? CurrencyValue { get; set; }
 
-	public CurrencyChoice? SelectedCurrency
-	{
+	public CurrencyChoice? SelectedCurrency {
 		get => CurrencyValue is null ? null : Currencies.FirstOrDefault(choice => choice.Currency.Key == CurrencyValue.Key);
 		set => CurrencyValue = value?.Currency;
 	}
@@ -83,6 +82,12 @@ public partial class BankAccountFormViewModel : ViewModelBase
 
 	[ObservableProperty]
 	public partial string HolderValue { get; set; } = string.Empty;
+
+	[ObservableProperty]
+	public partial string CustomerIdValue { get; set; } = string.Empty;
+
+	[ObservableProperty]
+	public partial string CommentValue { get; set; } = string.Empty;
 
 	[ObservableProperty]
 	public partial IEnumerable<BankEnterprisePublicPortable> BankEnterprises { get; set; } = [];
@@ -151,8 +156,11 @@ public partial class BankAccountFormViewModel : ViewModelBase
 			BankEnterpriseGlobalID = enterprise.GlobalID,
 			Iban = iban!.Value,
 			Currency = CurrencyValue!.Key,
-			Name = NameValue,
+			HolderName = HolderValue,
+			HelperName = HelperValue,
 			Number = NumberValue,
+			Comment = CommentValue,
+			CustomerID = CustomerIdValue,
 		});
 		var now = SystemClock.Instance.GetCurrentInstant();
 		await bankAccounts.SaveAsync(new BankAccountEntity {
@@ -161,7 +169,8 @@ public partial class BankAccountFormViewModel : ViewModelBase
 			Created = now,
 			Updated = now,
 			Currency = created.Currency.ToString(),
-			Name = created.Name,
+			HelperName = created.HelperName,
+			HolderName = created.HolderName,
 			BalanceSigned = (decimal)created.BalanceSigned,
 			BalanceAbsolute = (decimal)created.BalanceAbsolute,
 			Number = created.Number,

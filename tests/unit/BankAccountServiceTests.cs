@@ -82,7 +82,7 @@ public sealed class BankAccountServiceTests
 		Assert.That(stored[0].Id, Is.EqualTo(inserted[0].Id));
 		Assert.That(stored[0].Created, Is.EqualTo(Instant.FromUnixTimeMilliseconds(10)));
 		Assert.That(stored[0].Updated, Is.EqualTo(Instant.FromUnixTimeMilliseconds(99)));
-		Assert.That(stored[0].Name, Is.EqualTo("new"));
+		Assert.That(stored[0].HelperName, Is.EqualTo("new"));
 		Assert.That(stored[0].Currency, Is.EqualTo("EUR"));
 		Assert.That(stored[0].BalanceSigned, Is.EqualTo(12.5m));
 	}
@@ -110,7 +110,7 @@ public sealed class BankAccountServiceTests
 		GlobalID = id ?? Guid.NewGuid(),
 		Iban = "IR820540102680020817909002",
 		Currency = "IRR",
-		Name = name,
+		HelperName = name,
 		Created = Instant.FromUnixTimeMilliseconds(10),
 		Updated = Instant.FromUnixTimeMilliseconds(updated),
 	};

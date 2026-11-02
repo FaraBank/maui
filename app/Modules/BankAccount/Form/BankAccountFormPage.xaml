@@ -57,14 +57,20 @@
 				</expander:SfExpander.Header>
 				<expander:SfExpander.Content>
 					<VerticalStackLayout Spacing="10" Padding="5">
-						<inputLayout:SfTextInputLayout Hint="{x:Static strings:AppResources.BankAccountFormNameHint}" ContainerType="Outlined" OutlineCornerRadius="8">
-							<Entry AutomationId="Name" Text="{Binding NameValue}" />
+						<inputLayout:SfTextInputLayout Hint="{x:Static strings:AppResources.BankAccountFormHelperNameHint}" ContainerType="Outlined" OutlineCornerRadius="8">
+							<Entry AutomationId="Name" Text="{Binding HelperValue}" />
 						</inputLayout:SfTextInputLayout>
 						<inputLayout:SfTextInputLayout Hint="{x:Static strings:AppResources.BankAccountFormNumberHint}" ContainerType="Outlined" OutlineCornerRadius="8">
 							<Entry Text="{Binding NumberValue}" />
 						</inputLayout:SfTextInputLayout>
-						<inputLayout:SfTextInputLayout Hint="{x:Static strings:AppResources.BankAccountFormHolderHint}" ContainerType="Outlined" OutlineCornerRadius="8">
+						<inputLayout:SfTextInputLayout Hint="{x:Static strings:AppResources.BankAccountFormHolderNameHint}" ContainerType="Outlined" OutlineCornerRadius="8">
 							<Entry Text="{Binding HolderValue}" />
+						</inputLayout:SfTextInputLayout>
+						<inputLayout:SfTextInputLayout Hint="{x:Static strings:AppResources.BankAccountFormCustomerIdHint}" ContainerType="Outlined" OutlineCornerRadius="8">
+							<Entry Text="{Binding CustomerIdValue}" />
+						</inputLayout:SfTextInputLayout>
+						<inputLayout:SfTextInputLayout Hint="{x:Static strings:AppResources.BankAccountFormCommentHint}" ContainerType="Outlined" OutlineCornerRadius="8">
+							<Entry Text="{Binding CommentValue}" />
 						</inputLayout:SfTextInputLayout>
 						<inputLayout:SfTextInputLayout Hint="{x:Static strings:AppResources.BankAccountFormBalanceHint}"
 					                               ContainerType="Outlined"

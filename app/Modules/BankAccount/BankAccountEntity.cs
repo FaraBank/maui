@@ -16,7 +16,9 @@ public class BankAccountEntity
 
 	public string Currency { get; set; } = string.Empty;
 
-	public string? Name { get; set; }
+	public string? HelperName { get; set; }
+
+	public string? HolderName { get; set; }
 
 	public decimal BalanceSigned { get; set; }
 
