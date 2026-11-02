@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace FaraBank.NETClient.Resources.Strings;
+namespace FaraBank.NETClient.Application.Resources.Strings;
 
 public static class AppCulture
 {

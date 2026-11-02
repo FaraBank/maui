@@ -1,6 +1,7 @@
+using FaraBank.NETClient.Library.Controls;
 using System.ComponentModel;
 
-namespace FaraBank.NETClient.Controls;
+namespace FaraBank.NETClient.Application.Controls;
 
 public sealed class IbanEntry : Entry
 {

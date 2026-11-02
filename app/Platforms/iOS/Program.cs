@@ -1,6 +1,6 @@
-﻿using UIKit;
+using UIKit;
 
-namespace FaraBank.NETClient.Platforms.iOS;
+namespace FaraBank.NETClient.Application.Platforms.iOS;
 
 public static class Program
 {

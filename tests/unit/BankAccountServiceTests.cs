@@ -1,5 +1,5 @@
-using FaraBank.NETClient.Database;
-using FaraBank.NETClient.Modules.BankAccount;
+using FaraBank.NETClient.Library.Database;
+using FaraBank.NETClient.Library.Modules.BankAccount;
 using NodaTime;
 
 namespace FaraBank.NETClient.Tests;

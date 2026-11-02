@@ -1,5 +1,5 @@
 using FaraBank.Api.Version1Public;
-using FaraBank.NETClient.Modules.Currency;
+using FaraBank.NETClient.Library.Modules.Currency;
 
 namespace FaraBank.NETClient.Tests;
 

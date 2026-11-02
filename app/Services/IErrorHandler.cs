@@ -1,4 +1,4 @@
-namespace FaraBank.NETClient.Services;
+namespace FaraBank.NETClient.Application.Services;
 
 /// <summary>
 /// Error Handler Service.

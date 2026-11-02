@@ -1,8 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using FaraBank.NETClient.Core;
-using FaraBank.NETClient.Modules.Authenticate;
+using FaraBank.NETClient.Library.Core;
+using FaraBank.NETClient.Library.Modules.Authenticate;
 
-namespace FaraBank.NETClient;
+namespace FaraBank.NETClient.Application;
 
 public partial class AppShellViewModel : ViewModelBase
 {

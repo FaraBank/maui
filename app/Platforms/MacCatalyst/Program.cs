@@ -1,6 +1,6 @@
-﻿using UIKit;
+using UIKit;
 
-namespace FaraBank.NETClient.Platforms.MacCatalyst;
+namespace FaraBank.NETClient.Application.Platforms.MacCatalyst;
 
 public static class Program
 {

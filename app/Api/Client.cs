@@ -1,9 +1,10 @@
-using FaraBank.NETClient.Configs;
+using FaraBank.NETClient.Library.Api;
+using FaraBank.NETClient.Library.Configs;
 using System.Text;
 
 namespace FaraBank.Api.Version1Public;
 
-public partial class Client
+public partial class Client : IVersion1PublicClient
 {
 	public string AcceptLanguage { get; set; } = AcceptLanguageHeader.Default;
 

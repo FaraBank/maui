@@ -1,6 +1,6 @@
-﻿using FaraBank.NETClient.Modules.Dashboard;
+using FaraBank.NETClient.Application.Modules.Dashboard;
 
-namespace FaraBank.NETClient.Pages;
+namespace FaraBank.NETClient.Application.Pages;
 
 public partial class DashboardPage : ContentPage
 {

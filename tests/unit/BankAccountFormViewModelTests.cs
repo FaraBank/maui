@@ -1,11 +1,12 @@
 using System.Runtime.CompilerServices;
 using FaraBank.Api.Version1Public;
-using FaraBank.NETClient.Configs;
-using FaraBank.NETClient.Modules.BankAccount;
-using FaraBank.NETClient.Modules.BankAccount.Form;
-using FaraBank.NETClient.Modules.BankEnterprise;
-using FaraBank.NETClient.Modules.Currency;
-using FaraBank.NETClient.Resources.Strings;
+using FaraBank.NETClient.Library.Configs;
+using FaraBank.NETClient.Library.Core;
+using FaraBank.NETClient.Library.Modules.BankAccount;
+using FaraBank.NETClient.Library.Modules.BankAccount.Form;
+using FaraBank.NETClient.Library.Modules.BankEnterprise;
+using FaraBank.NETClient.Library.Modules.Currency;
+using FaraBank.NETClient.Library.Resources.Strings;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace FaraBank.NETClient.Tests;
@@ -27,7 +28,8 @@ public sealed class BankAccountFormViewModelTests
 			new SavedAccounts(),
 			new EnterpriseSource(),
 			new CurrencySource(),
-			NullLogger<BankAccountFormViewModel>.Instance);
+			NullLogger<BankAccountFormViewModel>.Instance,
+			new Nowhere());
 		await viewModel.Initialization;
 	}
 
@@ -122,6 +124,11 @@ public sealed class BankAccountFormViewModelTests
 	private string[] Names() => viewModel.FilteredBankEnterprises.Select(enterprise => enterprise.Name).ToArray();
 
 	private static CurrencyPublicPortable Currency(string key) => new() { Key = key };
+
+	private sealed class Nowhere : IAppNavigator
+	{
+		public Task GoToAsync(string route) => Task.CompletedTask;
+	}
 
 	private sealed class SavedAccounts : IBankAccountContract
 	{

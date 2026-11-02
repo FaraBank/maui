@@ -1,9 +1,9 @@
-using FaraBank.NETClient.Controls;
-using FaraBank.NETClient.Modules.BankAccount.Form;
-using FaraBank.NETClient.Primitives;
-using FaraBank.NETClient.Resources.Strings;
+using FaraBank.NETClient.Library.Controls;
+using FaraBank.NETClient.Library.Modules.BankAccount.Form;
+using FaraBank.NETClient.Library.Primitives;
+using FaraBank.NETClient.Library.Resources.Strings;
 
-namespace FaraBank.NETClient.Pages;
+namespace FaraBank.NETClient.Application.Pages;
 
 public partial class BankAccountFormPage : ContentPage
 {

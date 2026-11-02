@@ -1,7 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
-using FaraBank.NETClient.Modules.Authenticate;
+using FaraBank.NETClient.Library.Modules.Authenticate;
 
 namespace FaraBank.NETClient.Tests;
 

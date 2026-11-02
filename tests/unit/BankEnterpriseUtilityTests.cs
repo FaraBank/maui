@@ -1,4 +1,4 @@
-using FaraBank.NETClient.Modules.BankEnterprise;
+using FaraBank.NETClient.Library.Modules.BankEnterprise;
 
 namespace FaraBank.NETClient.Tests;
 

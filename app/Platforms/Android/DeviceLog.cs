@@ -1,7 +1,7 @@
 using Android.Util;
 using Microsoft.Extensions.Logging;
 
-namespace FaraBank.NETClient.Platforms.Android;
+namespace FaraBank.NETClient.Application.Platforms.Android;
 
 internal static class DeviceLog
 {

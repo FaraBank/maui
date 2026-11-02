@@ -1,6 +1,8 @@
+using FaraBank.NETClient.Library.Api;
+
 namespace FaraBank.Api.Version1Public;
 
-public class Client
+public class Client : IVersion1PublicClient
 {
 	public int BankAccountPosts { get; private set; }
 

@@ -1,7 +1,7 @@
 using FaraBank.Api.Version1Public;
-using FaraBank.NETClient.Modules.BankAccount.Form;
+using FaraBank.NETClient.Library.Modules.BankAccount.Form;
 
-namespace FaraBank.NETClient.Pages;
+namespace FaraBank.NETClient.Application.Pages;
 
 public partial class BankEnterprisePickerPage : ContentPage
 {

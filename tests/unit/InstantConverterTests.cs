@@ -1,4 +1,4 @@
-using FaraBank.NETClient.Database;
+using FaraBank.NETClient.Library.Database;
 using NodaTime;
 
 namespace FaraBank.NETClient.Tests;

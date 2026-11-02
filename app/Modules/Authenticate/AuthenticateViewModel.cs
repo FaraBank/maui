@@ -1,9 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using FaraBank.NETClient.Core;
-using FaraBank.NETClient.Resources.Strings;
+using FaraBank.NETClient.Library.Core;
+using FaraBank.NETClient.Library.Modules.Authenticate;
+using FaraBank.NETClient.Library.Resources.Strings;
 
-namespace FaraBank.NETClient.Modules.Authenticate;
+namespace FaraBank.NETClient.Application.Modules.Authenticate;
 
 public partial class AuthenticateViewModel : ViewModelBase
 {

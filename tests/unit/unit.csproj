@@ -12,19 +12,15 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<Using Include="Microsoft.Maui.Controls" />
 		<Using Include="NUnit.Framework" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="dbup-sqlite" />
-		<PackageReference Include="CommunityToolkit.Mvvm" />
 		<PackageReference Include="coverlet.collector" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" />
 		<PackageReference Include="NodaTime" />
-		<PackageReference Include="No1.Commons" />
 		<PackageReference Include="NUnit" />
 		<PackageReference Include="NUnit.Analyzers" />
 		<PackageReference Include="NUnit3TestAdapter" />
@@ -32,46 +28,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Compile Remove="FaraBank.NETClient.UITests/**" />
-		<None Remove="FaraBank.NETClient.UITests/**" />
-		<EmbeddedResource Remove="FaraBank.NETClient.UITests/**" />
-		<Content Remove="FaraBank.NETClient.UITests/**" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<Compile Include="..\..\app\Configs\ApiConfig.cs" Link="App\Configs\ApiConfig.cs" />
-		<Compile Include="..\..\app\Configs\AcceptLanguageHeader.cs" Link="App\Configs\AcceptLanguageHeader.cs" />
-		<Compile Include="..\..\app\Core\ViewModelBase.cs" Link="App\Core\ViewModelBase.cs" />
-		<Compile Include="..\..\app\Database\**\*.cs" Link="App\Database\%(RecursiveDir)%(Filename)%(Extension)" />
-		<Compile Include="..\..\app\Modules\Authenticate\AuthRules.cs" Link="App\Modules\Authenticate\AuthRules.cs" />
-		<Compile Include="..\..\app\Modules\Authenticate\AuthStates.cs" Link="App\Modules\Authenticate\AuthStates.cs" />
-		<Compile Include="..\..\app\Modules\Authenticate\AuthTokenRefresh.cs" Link="App\Modules\Authenticate\AuthTokenRefresh.cs" />
-		<Compile Include="..\..\app\Modules\Authenticate\IAuthContract.cs" Link="App\Modules\Authenticate\IAuthContract.cs" />
-		<Compile Include="..\..\app\Modules\Authenticate\IssuedTokens.cs" Link="App\Modules\Authenticate\IssuedTokens.cs" />
-		<Compile Include="..\..\app\Modules\BankAccount\BankAccountEntity.cs" Link="App\Modules\BankAccount\BankAccountEntity.cs" />
-		<Compile Include="..\..\app\Modules\BankAccount\BankAccountService.cs" Link="App\Modules\BankAccount\BankAccountService.cs" />
-		<Compile Include="..\..\app\Controls\IbanMask.cs" Link="App\Controls\IbanMask.cs" />
-		<Compile Include="..\..\app\Modules\BankAccount\Form\BalanceGrouping.cs" Link="App\Modules\BankAccount\Form\BalanceGrouping.cs" />
-		<Compile Include="..\..\app\Modules\BankAccount\Form\BankAccountFormViewModel.cs" Link="App\Modules\BankAccount\Form\BankAccountFormViewModel.cs" />
-		<Compile Include="..\..\app\Modules\BankAccount\IBankAccountContract.cs" Link="App\Modules\BankAccount\IBankAccountContract.cs" />
-		<Compile Include="..\..\app\Modules\BankEnterprise\BankEnterpriseEntity.cs" Link="App\Modules\BankEnterprise\BankEnterpriseEntity.cs" />
-		<Compile Include="..\..\app\Modules\BankEnterprise\BankEnterpriseService.cs" Link="App\Modules\BankEnterprise\BankEnterpriseService.cs" />
-		<Compile Include="..\..\app\Modules\BankEnterprise\BankEnterpriseUtility.cs" Link="App\Modules\BankEnterprise\BankEnterpriseUtility.cs" />
-		<Compile Include="..\..\app\Modules\BankEnterprise\IBankEnterpriseContract.cs" Link="App\Modules\BankEnterprise\IBankEnterpriseContract.cs" />
-		<Compile Include="..\..\app\Modules\Currency\CurrencyEntity.cs" Link="App\Modules\Currency\CurrencyEntity.cs" />
-		<Compile Include="..\..\app\Modules\Currency\CurrencyService.cs" Link="App\Modules\Currency\CurrencyService.cs" />
-		<Compile Include="..\..\app\Modules\Currency\CurrencyUtility.cs" Link="App\Modules\Currency\CurrencyUtility.cs" />
-		<Compile Include="..\..\app\Modules\Currency\CurrencyChoice.cs" Link="App\Modules\Currency\CurrencyChoice.cs" />
-		<Compile Include="..\..\app\Modules\Currency\ICurrencyContract.cs" Link="App\Modules\Currency\ICurrencyContract.cs" />
-		<Compile Include="..\..\app\Resources\Strings\AppResources.Designer.cs" Link="App\Resources\Strings\AppResources.Designer.cs" />
-		<EmbeddedResource Include="..\..\app\Resources\Strings\AppResources.resx" Link="App\Resources\Strings\AppResources.resx">
-			<ManifestResourceName>FaraBank.NETClient.Resources.Strings.AppResources</ManifestResourceName>
-		</EmbeddedResource>
-		<Compile Include="..\..\app\Modules\StoredTokens.cs" Link="App\Modules\StoredTokens.cs" />
-		<Compile Include="..\..\app\Primitives\Iban.cs" Link="App\Primitives\Iban.cs" />
-		<Compile Include="..\..\app\gen\Version1Public.Contracts.cs" Link="App\gen\Version1Public.Contracts.cs" />
-		<EmbeddedResource Include="..\..\app\Database\Scripts\*.sql" Link="App\Database\Scripts\%(Filename)%(Extension)">
-			<LogicalName>FaraBank.NETClient.Database.Scripts.%(Filename)%(Extension)</LogicalName>
-		</EmbeddedResource>
+		<ProjectReference Include="..\..\lib\lib.csproj" />
 	</ItemGroup>
 </Project>

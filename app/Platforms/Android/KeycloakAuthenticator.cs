@@ -1,7 +1,7 @@
 using Android.Content;
 using AndroidX.Browser.CustomTabs;
 
-namespace FaraBank.NETClient.Platforms.Android;
+namespace FaraBank.NETClient.Application.Platforms.Android;
 
 internal static class KeycloakAuthenticator
 {

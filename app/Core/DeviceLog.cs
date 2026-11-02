@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace FaraBank.NETClient.Core;
+namespace FaraBank.NETClient.Application.Core;
 
 internal static class DeviceLog
 {

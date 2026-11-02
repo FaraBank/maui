@@ -1,6 +1,6 @@
-﻿using FaraBank.NETClient.Modules.Authenticate;
+using FaraBank.NETClient.Application.Modules.Authenticate;
 
-namespace FaraBank.NETClient.Pages;
+namespace FaraBank.NETClient.Application.Pages;
 
 public partial class AuthenticatePage : ContentPage
 {

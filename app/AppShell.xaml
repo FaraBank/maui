@@ -1,10 +1,10 @@
 <Shell
 	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    x:Class="FaraBank.NETClient.AppShell"
+    x:Class="FaraBank.NETClient.Application.AppShell"
     xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.SegmentedControl;assembly=Syncfusion.Maui.Toolkit"
-    xmlns:pages="clr-namespace:FaraBank.NETClient.Pages"
-    xmlns:strings="clr-namespace:FaraBank.NETClient.Resources.Strings"
+    xmlns:pages="clr-namespace:FaraBank.NETClient.Application.Pages"
+    xmlns:strings="clr-namespace:FaraBank.NETClient.Library.Resources.Strings;assembly=lib"
     FlyoutBehavior="Flyout"
     Title="{x:Static strings:AppResources.AppTitle}">
 

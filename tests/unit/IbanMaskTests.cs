@@ -1,4 +1,4 @@
-using FaraBank.NETClient.Controls;
+using FaraBank.NETClient.Library.Controls;
 using System.Text;
 
 namespace FaraBank.NETClient.Tests;

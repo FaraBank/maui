@@ -1,24 +1,27 @@
-﻿using CommunityToolkit.Maui;
+using CommunityToolkit.Maui;
 using DrawnUi.Draw;
 using FaraBank.Api.Version1Public;
-using FaraBank.NETClient.Configs;
-using FaraBank.NETClient.Core;
-using FaraBank.NETClient.Database;
-using FaraBank.NETClient.Modules.Authenticate;
-using FaraBank.NETClient.Modules.BankAccount;
-using FaraBank.NETClient.Modules.BankAccount.Form;
-using FaraBank.NETClient.Modules.BankEnterprise;
-using FaraBank.NETClient.Modules.Currency;
-using FaraBank.NETClient.Modules.Dashboard;
-using FaraBank.NETClient.Modules.LocalizedResource;
-using FaraBank.NETClient.Pages;
-using FaraBank.NETClient.Resources.Strings;
+using FaraBank.NETClient.Application.Core;
+using FaraBank.NETClient.Application.Modules.Authenticate;
+using FaraBank.NETClient.Application.Modules.Dashboard;
+using FaraBank.NETClient.Application.Modules.LocalizedResource;
+using FaraBank.NETClient.Application.Pages;
+using FaraBank.NETClient.Application.Resources.Strings;
+using FaraBank.NETClient.Library.Api;
+using FaraBank.NETClient.Library.Configs;
+using FaraBank.NETClient.Library.Core;
+using FaraBank.NETClient.Library.Database;
+using FaraBank.NETClient.Library.Modules.Authenticate;
+using FaraBank.NETClient.Library.Modules.BankAccount;
+using FaraBank.NETClient.Library.Modules.BankAccount.Form;
+using FaraBank.NETClient.Library.Modules.BankEnterprise;
+using FaraBank.NETClient.Library.Modules.Currency;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Syncfusion.Maui.Toolkit.Hosting;
 
-namespace FaraBank.NETClient;
+namespace FaraBank.NETClient.Application;
 
 public static class FaraBankProgram
 {
@@ -68,23 +71,33 @@ public static class FaraBankProgram
 		builder.Services.AddTransient<AuthHandler>();
 
 		builder.Services.AddSingleton<IAuthContract, AuthService>();
+		builder.Services.AddSingleton<IAppNavigator, ShellNavigator>();
 		builder.Services.AddSingleton<ILocalizedResourceContract, LocalizedResourceService>();
 		builder.Services.AddDbContextFactory<AppDbContext>(options => {
 			var path = Path.Combine(FileSystem.AppDataDirectory, "fb.db");
 			options.UseSqlite($"Data Source={path};Default Timeout=5");
 		});
 		builder.Services.AddSingleton<IBankAccountContract, BankAccountService>();
+#if UITEST
+		builder.Services.AddSingleton<IBankEnterpriseContract, Modules.BankEnterprise.UiTestBankEnterpriseService>();
+#else
 		builder.Services.AddSingleton<IBankEnterpriseContract, BankEnterpriseService>();
+#endif
 		builder.Services.AddSingleton<ICurrencyContract, CurrencyService>();
 
 		using var stream = FileSystem.OpenAppPackageFileAsync($"settings/{BuildConfig.Platform}/appsettings.{BuildConfig.Platform}.{BuildConfig.Environment}.json").GetAwaiter().GetResult();
 		builder.Configuration.AddJsonStream(stream);
 		builder.Services.AddSingleton(builder.Configuration.GetSection("Auth").Get<AuthConfig>() ?? throw new InvalidOperationException("Auth section returns empty configuration"));
 		var apiConfig = builder.Configuration.GetSection("Api").Get<ApiConfig>() ?? throw new InvalidOperationException("Api section returns empty configuration");
+		if (string.IsNullOrWhiteSpace(apiConfig.BaseUrl)) {
+			apiConfig = apiConfig with { BaseUrl = BuildConfig.ApiUrl };
+		}
+
 		builder.Services.AddSingleton(apiConfig);
 		builder.Services.AddHttpClient(nameof(Client)).AddHttpMessageHandler<AuthHandler>().AddTypedClient<Client>(http => new Client(apiConfig.BaseUrl, http) {
 			AcceptLanguage = apiConfig.Language,
 		});
+		builder.Services.AddTransient<IVersion1PublicClient>(sp => sp.GetRequiredService<Client>());
 
 		var app = builder.Build();
 		using var context = app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext();

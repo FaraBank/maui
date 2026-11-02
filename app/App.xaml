@@ -1,7 +1,7 @@
-﻿<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:local="clr-namespace:FaraBank.NETClient"
-             x:Class="FaraBank.NETClient.App">
+             xmlns:local="clr-namespace:FaraBank.NETClient.Application"
+             x:Class="FaraBank.NETClient.Application.App">
 	<Application.Resources>
 		<ResourceDictionary>
 			<ResourceDictionary.MergedDictionaries>

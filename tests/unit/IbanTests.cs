@@ -1,4 +1,4 @@
-using FaraBank.NETClient.Primitives;
+using FaraBank.NETClient.Library.Primitives;
 
 namespace FaraBank.NETClient.Tests;
 

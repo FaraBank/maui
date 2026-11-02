@@ -1,6 +1,6 @@
-﻿using Foundation;
+using Foundation;
 
-namespace FaraBank.NETClient.Platforms.iOS;
+namespace FaraBank.NETClient.Application.Platforms.iOS;
 
 [Register("AppDelegate")]
 public class AppDelegate : MauiUIApplicationDelegate

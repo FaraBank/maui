@@ -1,7 +1,9 @@
 using FaraBank.Api.Version1Public;
-using FaraBank.NETClient.UiTesting;
+using FaraBank.NETClient.Application.UiTesting;
+using FaraBank.NETClient.Library.Modules;
+using FaraBank.NETClient.Library.Modules.Authenticate;
 
-namespace FaraBank.NETClient.Modules.Authenticate;
+namespace FaraBank.NETClient.Application.Modules.Authenticate;
 
 public sealed class AuthService : IAuthContract
 {

@@ -1,4 +1,4 @@
-namespace FaraBank.NETClient.Core;
+namespace FaraBank.NETClient.Application.Core;
 
 public enum SecureStorageKeys
 {

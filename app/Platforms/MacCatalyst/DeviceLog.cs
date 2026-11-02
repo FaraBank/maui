@@ -2,7 +2,7 @@ using Foundation;
 using Microsoft.Extensions.Logging;
 using System.Runtime.InteropServices;
 
-namespace FaraBank.NETClient.Platforms.MacCatalyst;
+namespace FaraBank.NETClient.Application.Platforms.MacCatalyst;
 
 internal static class DeviceLog
 {

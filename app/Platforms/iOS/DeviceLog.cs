@@ -2,7 +2,7 @@ using Foundation;
 using Microsoft.Extensions.Logging;
 using System.Runtime.InteropServices;
 
-namespace FaraBank.NETClient.Platforms.iOS;
+namespace FaraBank.NETClient.Application.Platforms.iOS;
 
 internal static class DeviceLog
 {

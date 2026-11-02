@@ -1,4 +1,4 @@
-﻿namespace FaraBank.NETClient.Pages;
+namespace FaraBank.NETClient.Application.Pages;
 
 public partial class ProcessingPage : ContentPage
 {

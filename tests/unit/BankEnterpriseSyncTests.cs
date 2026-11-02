@@ -1,8 +1,8 @@
 using FaraBank.Api.Version1Public;
-using FaraBank.NETClient.Configs;
-using FaraBank.NETClient.Database;
-using FaraBank.NETClient.Modules.Authenticate;
-using FaraBank.NETClient.Modules.BankEnterprise;
+using FaraBank.NETClient.Library.Configs;
+using FaraBank.NETClient.Library.Database;
+using FaraBank.NETClient.Library.Modules.Authenticate;
+using FaraBank.NETClient.Library.Modules.BankEnterprise;
 using Microsoft.EntityFrameworkCore;
 using NodaTime;
 

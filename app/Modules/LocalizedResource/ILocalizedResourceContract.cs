@@ -1,4 +1,4 @@
-﻿namespace FaraBank.NETClient.Modules.LocalizedResource;
+namespace FaraBank.NETClient.Application.Modules.LocalizedResource;
 
 public interface ILocalizedResourceContract
 {

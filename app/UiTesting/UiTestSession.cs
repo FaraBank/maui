@@ -1,4 +1,4 @@
-namespace FaraBank.NETClient.UiTesting;
+namespace FaraBank.NETClient.Application.UiTesting;
 
 internal static class UiTestSession
 {

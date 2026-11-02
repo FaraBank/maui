@@ -1,5 +1,5 @@
 using System.Globalization;
-using FaraBank.NETClient.Modules.BankAccount.Form;
+using FaraBank.NETClient.Library.Modules.BankAccount.Form;
 
 namespace FaraBank.NETClient.Tests;
 

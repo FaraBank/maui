@@ -1,6 +1,6 @@
-﻿using Foundation;
+using Foundation;
 
-namespace FaraBank.NETClient.Platforms.MacCatalyst;
+namespace FaraBank.NETClient.Application.Platforms.MacCatalyst;
 
 [Register("AppDelegate")]
 public class AppDelegate : MauiUIApplicationDelegate

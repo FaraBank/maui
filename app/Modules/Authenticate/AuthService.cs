@@ -1,12 +1,14 @@
 using FaraBank.Api.Version1Public;
-using FaraBank.NETClient.Configs;
-using FaraBank.NETClient.Core;
+using FaraBank.NETClient.Application.Core;
+using FaraBank.NETClient.Library.Configs;
+using FaraBank.NETClient.Library.Modules;
+using FaraBank.NETClient.Library.Modules.Authenticate;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace FaraBank.NETClient.Modules.Authenticate;
+namespace FaraBank.NETClient.Application.Modules.Authenticate;
 
 public class AuthService(AuthConfig authConfig, ApiConfig apiConfig) : IAuthContract, IDisposable
 {

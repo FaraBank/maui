@@ -1,8 +1,8 @@
-﻿using FaraBank.NETClient.Resources.Strings;
+using FaraBank.NETClient.Library.Resources.Strings;
 
-namespace FaraBank.NETClient;
+namespace FaraBank.NETClient.Application;
 
-public partial class App : Application
+public partial class App : Microsoft.Maui.Controls.Application
 {
 	public App() {
 		InitializeComponent();

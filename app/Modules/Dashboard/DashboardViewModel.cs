@@ -1,8 +1,8 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using FaraBank.NETClient.Core;
+using FaraBank.NETClient.Library.Core;
 
-namespace FaraBank.NETClient.Modules.Dashboard;
+namespace FaraBank.NETClient.Application.Modules.Dashboard;
 
 public partial class DashboardViewModel : ViewModelBase
 {

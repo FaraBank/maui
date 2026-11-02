@@ -1,10 +1,10 @@
-﻿using CommunityToolkit.Maui.Alerts;
+using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
-using FaraBank.NETClient.Pages;
+using FaraBank.NETClient.Application.Pages;
 using System.ComponentModel;
 using Font = Microsoft.Maui.Font;
 
-namespace FaraBank.NETClient;
+namespace FaraBank.NETClient.Application;
 
 public partial class AppShell : Shell
 {
@@ -55,7 +55,7 @@ public partial class AppShell : Shell
 	public void ThemeSegmentedControl_Loaded(object? sender, EventArgs e) {
 #pragma warning restore S2325
 		if (sender is Syncfusion.Maui.Toolkit.SegmentedControl.SfSegmentedControl control) {
-			var currentTheme = Application.Current!.RequestedTheme;
+			var currentTheme = Microsoft.Maui.Controls.Application.Current!.RequestedTheme;
 			control.SelectedIndex = currentTheme == AppTheme.Light ? 0 : 1;
 		}
 	}
@@ -63,7 +63,7 @@ public partial class AppShell : Shell
 #pragma warning disable S2325
 	public void SfSegmentedControl_SelectionChanged(object? sender, Syncfusion.Maui.Toolkit.SegmentedControl.SelectionChangedEventArgs e) {
 #pragma warning restore S2325
-		Application.Current!.UserAppTheme = e.NewIndex == 0 ? AppTheme.Light : AppTheme.Dark;
+		Microsoft.Maui.Controls.Application.Current!.UserAppTheme = e.NewIndex == 0 ? AppTheme.Light : AppTheme.Dark;
 	}
 
 	private void OnLoaded(object? sender, EventArgs e) {
