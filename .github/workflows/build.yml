@@ -6,8 +6,8 @@ on:
 # Installed by `dotnet workload install` under the SDK root from actions/setup-dotnet:
 # Linux /usr/share/dotnet, macOS ~/.dotnet (and /usr/local/share/dotnet), Windows Program Files\dotnet.
 env:
-  FB_AUTH_REALM_URL: https://auth.farabank.app/realms/fb
-  FB_API_URL: https://api.farabank.app
+  FAB_AUTH_REALM_URL: https://auth.farabank.app/realms/fab
+  FAB_API_URL: https://api.farabank.app
   DOTNET_WORKLOAD_CACHE: |
     ~/.dotnet/metadata
     ~/.dotnet/packs
