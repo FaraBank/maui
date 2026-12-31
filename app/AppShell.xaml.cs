@@ -1,6 +1,8 @@
 using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
 using FaraBank.NETClient.Application.Pages;
+using FaraBank.NETClient.Application.Resources.Strings;
+using FaraBank.NETClient.Library.Configs;
 using System.ComponentModel;
 using Font = Microsoft.Maui.Font;
 
@@ -66,11 +68,32 @@ public partial class AppShell : Shell
 		Microsoft.Maui.Controls.Application.Current!.UserAppTheme = e.NewIndex == 0 ? AppTheme.Light : AppTheme.Dark;
 	}
 
+#pragma warning disable S2325
+	public void LanguageButton_Loaded(object? sender, EventArgs e) {
+#pragma warning restore S2325
+		if (sender is Button { CommandParameter: AppLanguage language } button) {
+			SemanticProperties.SetDescription(button, language.Label);
+			if (language == AppCulture.Current) {
+				button.Style = (Style)Microsoft.Maui.Controls.Application.Current!.Resources["ChosenLanguageButton"];
+			}
+		}
+	}
+
+	public void LanguageButton_Clicked(object? sender, EventArgs e) {
+		if (sender is Button { CommandParameter: AppLanguage language }) {
+			Dispatcher.Dispatch(() => AppCulture.Choose(language));
+		}
+	}
+
+	public void Detach() => viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+
 	private void OnLoaded(object? sender, EventArgs e) {
 		if (Interlocked.Exchange(ref started, 1) != 0) {
 			return;
 		}
 
+		// The view model outlives a recreated window, so its state may already be known and not change again.
+		QueueNavigation();
 		_ = viewModel.RefreshAsync();
 	}
 
@@ -79,6 +102,10 @@ public partial class AppShell : Shell
 			return;
 		}
 
+		QueueNavigation();
+	}
+
+	private void QueueNavigation() {
 		lock (navigationLock) {
 			navigation = NavigateToCurrentStateAsync(navigation);
 		}

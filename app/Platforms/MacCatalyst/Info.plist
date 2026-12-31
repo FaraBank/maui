@@ -16,6 +16,7 @@
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
+		<string>fa</string>
 	</array>
 	<key>UIDeviceFamily</key>
 	<array>

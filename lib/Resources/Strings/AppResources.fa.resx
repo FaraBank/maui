@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>فرابانک</value>
+  </data>
+  <data name="PageDirection" xml:space="preserve">
+    <value>RightToLeft</value>
+  </data>
+  <data name="ShellStart" xml:space="preserve">
+    <value>شروع</value>
+  </data>
+  <data name="ShellLogin" xml:space="preserve">
+    <value>ورود</value>
+  </data>
+  <data name="ShellDashboard" xml:space="preserve">
+    <value>داشبورد</value>
+  </data>
+  <data name="ShellAuthenticationDescription" xml:space="preserve">
+    <value>احراز هویت</value>
+  </data>
+  <data name="ShellAuthenticationHint" xml:space="preserve">
+    <value>رفتن به احراز هویت</value>
+  </data>
+  <data name="ShellDashboardDescription" xml:space="preserve">
+    <value>فرم حساب بانکی</value>
+  </data>
+  <data name="ShellDashboardHint" xml:space="preserve">
+    <value>رفتن به فرم حساب بانکی</value>
+  </data>
+  <data name="ShellLightMode" xml:space="preserve">
+    <value>حالت روشن</value>
+  </data>
+  <data name="ShellDarkMode" xml:space="preserve">
+    <value>حالت تیره</value>
+  </data>
+  <data name="ProcessingTitle" xml:space="preserve">
+    <value>در حال پردازش...</value>
+  </data>
+  <data name="ProcessingMessage" xml:space="preserve">
+    <value>لطفاً صبر کنید...</value>
+  </data>
+  <data name="DashboardTitle" xml:space="preserve">
+    <value>داشبورد</value>
+  </data>
+  <data name="DashboardMessage" xml:space="preserve">
+    <value>این داشبورد است</value>
+  </data>
+  <data name="DashboardAddBankAccount" xml:space="preserve">
+    <value>افزودن حساب بانکی</value>
+  </data>
+  <data name="AuthenticateLoginOrRegister" xml:space="preserve">
+    <value>ورود یا ثبت‌نام</value>
+  </data>
+  <data name="AuthenticateLoading" xml:space="preserve">
+    <value>در حال بارگذاری</value>
+  </data>
+  <data name="AuthenticateLogin" xml:space="preserve">
+    <value>ورود</value>
+  </data>
+  <data name="AuthenticateContinue" xml:space="preserve">
+    <value>ادامه</value>
+  </data>
+  <data name="AuthenticateUnknown" xml:space="preserve">
+    <value>نامشخص</value>
+  </data>
+  <data name="BankEnterprisePickerTitle" xml:space="preserve">
+    <value>بانک</value>
+  </data>
+  <data name="BankEnterprisePickerClose" xml:space="preserve">
+    <value>بستن</value>
+  </data>
+  <data name="BankEnterprisePickerSearch" xml:space="preserve">
+    <value>جستجوی بانک</value>
+  </data>
+  <data name="BankAccountFormCreating" xml:space="preserve">
+    <value>ایجاد حساب</value>
+  </data>
+  <data name="BankAccountFormUpdating" xml:space="preserve">
+    <value>در حال به‌روزرسانی...</value>
+  </data>
+  <data name="BankAccountFormBankHint" xml:space="preserve">
+    <value>&#x200E;&#x2067;بانک *&#x2069;</value>
+    <comment>The direction marks keep Syncfusion field text on the right on Android.</comment>
+  </data>
+  <data name="BankAccountFormIbanHint" xml:space="preserve">
+    <value>&#x200E;&#x2067;شماره شبا *&#x2069;</value>
+    <comment>The direction marks keep Syncfusion field text on the right on Android.</comment>
+  </data>
+  <data name="BankAccountFormCurrencyHint" xml:space="preserve">
+    <value>&#x200E;&#x2067;ارز *&#x2069;</value>
+    <comment>The direction marks keep Syncfusion field text on the right on Android.</comment>
+  </data>
+  <data name="BankAccountFormOptionalDetails" xml:space="preserve">
+    <value>جزئیات اختیاری</value>
+  </data>
+  <data name="BankAccountFormNumberHint" xml:space="preserve">
+    <value>&#x200E;&#x2067;شماره حساب&#x2069;</value>
+    <comment>The direction marks keep Syncfusion field text on the right on Android.</comment>
+  </data>
+  <data name="BankAccountFormHolderNameHint" xml:space="preserve">
+    <value>&#x200E;&#x2067;صاحب حساب&#x2069;</value>
+    <comment>The direction marks keep Syncfusion field text on the right on Android.</comment>
+  </data>
+  <data name="BankAccountFormBalanceHint" xml:space="preserve">
+    <value>&#x200E;&#x2067;موجودی&#x2069;</value>
+    <comment>The direction marks keep Syncfusion field text on the right on Android.</comment>
+  </data>
+  <data name="BankAccountFormSubmit" xml:space="preserve">
+    <value>ثبت</value>
+  </data>
+  <data name="BankAccountFormBankNeeded" xml:space="preserve">
+    <value>&#x200E;&#x2067;یک بانک انتخاب کنید.&#x2069;</value>
+    <comment>The direction marks keep Syncfusion field text on the right on Android.</comment>
+  </data>
+  <data name="BankAccountFormIbanNeeded" xml:space="preserve">
+    <value>&#x200E;&#x2067;شماره شبا الزامی است&#x2069;</value>
+    <comment>The direction marks keep Syncfusion field text on the right on Android.</comment>
+  </data>
+  <data name="BankAccountFormIbanUnsupported" xml:space="preserve">
+    <value>&#x200E;&#x2067;یک شماره شبای پشتیبانی‌شده وارد کنید.&#x2069;</value>
+    <comment>The direction marks keep Syncfusion field text on the right on Android.</comment>
+  </data>
+  <data name="BankAccountFormCurrencyUnsupported" xml:space="preserve">
+    <value>&#x200E;&#x2067;یک ارز پشتیبانی‌شده انتخاب کنید.&#x2069;</value>
+    <comment>The direction marks keep Syncfusion field text on the right on Android.</comment>
+  </data>
+  <data name="BankAccountFormCustomerIdHint" xml:space="preserve">
+    <value>&#x200E;&#x2067;شماره مشتری&#x2069;</value>
+    <comment>The direction marks keep Syncfusion field text on the right on Android.</comment>
+  </data>
+  <data name="BankAccountFormCommentHint" xml:space="preserve">
+    <value>&#x200E;&#x2067;توضیحات&#x2069;</value>
+    <comment>The direction marks keep Syncfusion field text on the right on Android.</comment>
+  </data>
+  <data name="BankAccountFormHelperNameHint" xml:space="preserve">
+    <value>&#x200E;&#x2067;نام کمکی&#x2069;</value>
+    <comment>The direction marks keep Syncfusion field text on the right on Android.</comment>
+  </data>
+</root>

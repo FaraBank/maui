@@ -86,6 +86,7 @@
 								<Entry AutomationId="Balance"
 								       Text="{Binding BalanceValue}"
 								       Keyboard="Numeric"
+								       FlowDirection="LeftToRight"
 								       TextChanged="OnBalanceTextChanged" />
 								<Label x:Name="BalanceCursor"
 								       AutomationId="BalanceCursor"

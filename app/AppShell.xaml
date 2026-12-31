@@ -5,6 +5,7 @@
     xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.SegmentedControl;assembly=Syncfusion.Maui.Toolkit"
     xmlns:pages="clr-namespace:FaraBank.NETClient.Application.Pages"
     xmlns:strings="clr-namespace:FaraBank.NETClient.Library.Resources.Strings;assembly=lib"
+    xmlns:configs="clr-namespace:FaraBank.NETClient.Library.Configs;assembly=lib"
     FlyoutBehavior="Flyout"
     Title="{x:Static strings:AppResources.AppTitle}">
 
@@ -40,8 +41,12 @@
 
     <Shell.FlyoutFooterTemplate>
         <DataTemplate>
-            <Grid Padding="15">
-                <sf:SfSegmentedControl x:Name="ThemeSegmentedControl" 
+            <Grid Padding="15" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="4">
+                <Button Text="🇺🇸" AutomationId="language-en-US" CommandParameter="{x:Static configs:AppLanguage.English}"
+                    Style="{StaticResource LanguageButton}" Loaded="LanguageButton_Loaded" Clicked="LanguageButton_Clicked"/>
+                <Button Grid.Column="1" Text="🇮🇷" AutomationId="language-fa-IR" CommandParameter="{x:Static configs:AppLanguage.Persian}"
+                    Style="{StaticResource LanguageButton}" Loaded="LanguageButton_Loaded" Clicked="LanguageButton_Clicked"/>
+                <sf:SfSegmentedControl x:Name="ThemeSegmentedControl" Grid.Column="3"
                     VerticalOptions="Center" HorizontalOptions="Center" SelectionChanged="SfSegmentedControl_SelectionChanged"
                     Loaded="ThemeSegmentedControl_Loaded"
                     SegmentWidth="40" SegmentHeight="40">

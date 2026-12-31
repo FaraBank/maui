@@ -7,6 +7,7 @@ public sealed class IbanEntry : Entry
 {
 	private readonly Label tail = new() {
 		InputTransparent = true,
+		FlowDirection = FlowDirection.LeftToRight,
 		BackgroundColor = Colors.Transparent,
 		HorizontalOptions = LayoutOptions.Start,
 		VerticalOptions = LayoutOptions.Start,
@@ -25,11 +26,17 @@ public sealed class IbanEntry : Entry
 
 	public IbanEntry() {
 		Placeholder = IbanMask.Pattern;
+		FlowDirection = FlowDirection.LeftToRight;
 		IsSpellCheckEnabled = false;
 		IsTextPredictionEnabled = false;
 		TextChanged += OnTextChanged;
 		SizeChanged += (_, _) => PlaceTail();
 		PropertyChanged += OnPropertyChanged;
+#if IOS || MACCATALYST
+		Loaded += (_, _) => AlignLeft();
+		SizeChanged += (_, _) => AlignLeft();
+		TextChanged += (_, _) => AlignLeft();
+#endif
 	}
 
 	protected override void OnParentSet() {
@@ -127,9 +134,22 @@ public sealed class IbanEntry : Entry
 			return;
 		}
 
-		tail.TranslationX = layout.X + X;
+		// A right-to-left host starts from its right edge, but translation is never mirrored.
+		var inset = layout.X + X;
+		var mirrored = tail.Parent is IVisualElementController host && host.EffectiveFlowDirection.HasFlag(EffectiveFlowDirection.RightToLeft);
+		tail.TranslationX = mirrored ? -inset : inset;
 		tail.TranslationY = layout.Y + Y;
 		tail.WidthRequest = Width;
 		tail.HeightRequest = Height;
 	}
+
+#if IOS || MACCATALYST
+	// The input layout forces the native field right-to-left, but an IBAN and its tail always start on the left.
+	private void AlignLeft() {
+		if (Handler?.PlatformView is UIKit.UITextField field) {
+			field.SemanticContentAttribute = UIKit.UISemanticContentAttribute.ForceLeftToRight;
+			field.TextAlignment = UIKit.UITextAlignment.Left;
+		}
+	}
+#endif
 }

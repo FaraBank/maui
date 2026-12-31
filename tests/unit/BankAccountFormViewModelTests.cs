@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using FaraBank.Api.Version1Public;
 using FaraBank.NETClient.Library.Configs;
@@ -17,16 +18,19 @@ public sealed class BankAccountFormViewModelTests
 
 	private Client client = null!;
 
+	private EnterpriseSource enterprises = null!;
+
 	private BankAccountFormViewModel viewModel = null!;
 
 	[SetUp]
 	public async Task SetUp() {
 		client = new Client();
+		enterprises = new EnterpriseSource();
 		viewModel = new BankAccountFormViewModel(
 			new ApiConfig("client"),
 			client,
 			new SavedAccounts(),
-			new EnterpriseSource(),
+			enterprises,
 			new CurrencySource(),
 			NullLogger<BankAccountFormViewModel>.Instance,
 			new Nowhere());
@@ -51,6 +55,22 @@ public sealed class BankAccountFormViewModelTests
 		viewModel.GlobalID = Guid.NewGuid();
 
 		Assert.That(viewModel.Title, Is.EqualTo(AppResources.BankAccountFormUpdating));
+	}
+
+	[Test]
+	public async Task ReloadsOnlyWhenTheLanguageChanges() {
+		var original = CultureInfo.CurrentUICulture;
+		viewModel.RefreshLanguage();
+		Assert.That(enterprises.Loads, Is.EqualTo(1));
+
+		try {
+			CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(original.Name == "fa" ? "en" : "fa");
+			viewModel.RefreshLanguage();
+			await viewModel.Initialization;
+			Assert.That(enterprises.Loads, Is.EqualTo(2));
+		} finally {
+			CultureInfo.CurrentUICulture = original;
+		}
 	}
 
 	[Test]
@@ -151,11 +171,14 @@ public sealed class BankAccountFormViewModelTests
 
 	private sealed class EnterpriseSource : IBankEnterpriseContract
 	{
+		public int Loads { get; private set; }
+
 		public Task<IEnumerable<BankEnterprisePublicPortable>> ListAsync(CancellationToken cancellationToken = default) {
 			return Task.FromResult<IEnumerable<BankEnterprisePublicPortable>>([]);
 		}
 
 		public async IAsyncEnumerable<IEnumerable<BankEnterprisePublicPortable>> WatchAsync([EnumeratorCancellation] CancellationToken cancellationToken = default) {
+			Loads++;
 			yield return [];
 			await Task.CompletedTask;
 		}

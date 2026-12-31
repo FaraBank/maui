@@ -10,6 +10,7 @@ public partial class BankAccountFormPage : ContentPage
 	private bool balanceFormatting;
 
 	public BankAccountFormPage(BankAccountFormViewModel viewModel) {
+		viewModel.RefreshLanguage();
 		InitializeComponent();
 		BindingContext = viewModel;
 	}

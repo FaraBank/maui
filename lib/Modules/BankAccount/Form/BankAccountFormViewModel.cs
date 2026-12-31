@@ -10,6 +10,7 @@ using FaraBank.NETClient.Library.Primitives;
 using FaraBank.NETClient.Library.Resources.Strings;
 using Microsoft.Extensions.Logging;
 using NodaTime;
+using System.Globalization;
 
 namespace FaraBank.NETClient.Library.Modules.BankAccount.Form;
 
@@ -22,6 +23,7 @@ public partial class BankAccountFormViewModel : ViewModelBase
 	private readonly ICurrencyContract currencyProvider;
 	private readonly ILogger<BankAccountFormViewModel> logger;
 	private readonly IAppNavigator navigator;
+	private string language = CultureInfo.CurrentUICulture.Name;
 
 	public BankAccountFormViewModel(
 		ApiConfig apiConfig,
@@ -42,7 +44,7 @@ public partial class BankAccountFormViewModel : ViewModelBase
 		Initialization = Initialize();
 	}
 
-	public Task Initialization { get; }
+	public Task Initialization { get; private set; }
 
 	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(Title))]
@@ -114,6 +116,20 @@ public partial class BankAccountFormViewModel : ViewModelBase
 		? BankEnterprises
 		: BankEnterprises.Where(enterprise => enterprise.Name.Contains(BankEnterprisesQuery, StringComparison.OrdinalIgnoreCase));
 
+	// Loads bank and currency names again when the app language has changed since they were loaded.
+	public void RefreshLanguage() {
+		if (language == CultureInfo.CurrentUICulture.Name) {
+			return;
+		}
+
+		language = CultureInfo.CurrentUICulture.Name;
+		IbanError = string.Empty;
+		CurrencyError = string.Empty;
+		BankEnterpriseError = string.Empty;
+		OnPropertyChanged(nameof(Title));
+		Initialization = Initialize();
+	}
+
 	public async Task SelectBankEnterprise(BankEnterprisePublicPortable enterprise) {
 		BankEnterprise = enterprise;
 		await navigator.GoToAsync("..");
@@ -121,7 +137,12 @@ public partial class BankAccountFormViewModel : ViewModelBase
 
 	partial void OnBankEnterprisesQueryChanged(string value) => OnPropertyChanged(nameof(FilteredBankEnterprises));
 
-	partial void OnBankEnterprisesChanged(IEnumerable<BankEnterprisePublicPortable> value) => OnPropertyChanged(nameof(FilteredBankEnterprises));
+	partial void OnBankEnterprisesChanged(IEnumerable<BankEnterprisePublicPortable> value) {
+		OnPropertyChanged(nameof(FilteredBankEnterprises));
+		if (BankEnterprise is { } chosen) {
+			BankEnterprise = value.FirstOrDefault(enterprise => enterprise.GlobalID == chosen.GlobalID) ?? chosen;
+		}
+	}
 
 	[RelayCommand]
 	private async Task OpenBankEnterprises() {

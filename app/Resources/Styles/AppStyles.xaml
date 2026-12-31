@@ -109,6 +109,27 @@
                 Color="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}"
                 Size="{StaticResource size240}" />
 
+	<Style x:Key="LanguageButton"
+           TargetType="Button">
+		<Setter Property="BackgroundColor"
+                Value="Transparent" />
+		<Setter Property="FontSize"
+                Value="22" />
+		<Setter Property="Padding"
+                Value="0" />
+		<Setter Property="WidthRequest"
+                Value="44" />
+		<Setter Property="HeightRequest"
+                Value="44" />
+		<Setter Property="CornerRadius"
+                Value="22" />
+	</Style>
+	<Style x:Key="ChosenLanguageButton"
+           TargetType="Button"
+           BasedOn="{StaticResource LanguageButton}">
+		<Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource Secondary}, Dark={StaticResource Gray600}}" />
+	</Style>
 	<Style TargetType="Label">
 		<Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}" />
